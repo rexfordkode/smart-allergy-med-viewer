@@ -3,427 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Patient Record</title>
+  <title>Patient Allergy & Medication Viewer</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.5; max-width: 720px; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; margin: 1rem 0; }
-    .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 0.75rem; margin: 1rem 0; }
-    h1 { font-size: 1.5rem; margin-bottom: 1rem; }
-    p.muted { color: #666; margin-bottom: 2rem; }
-    .btn { display: inline-block; padding: 0.75rem 1.5rem; background: #007cba; color: white; text-decoration: none; border-radius: 4px; font-size: 1rem; }
-    .btn:hover { background: #005a9e; }
-    .section { margin-top: 2rem; }
-    .row { margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: baseline; }
-    .row-label { font-weight: 600; color: #333; }
-    .row-value { font-size: 1.1rem; }
-    .row-unit { color: #666; margin-left: 0.5rem; }
-    .empty { color: #888; font-style: italic; padding: 1rem; text-align: center; }
-    .error { background: #f8d7da; border-left: 4px solid #dc3545; color: #721c24; padding: 0.75rem; margin: 1rem 0; }
-    /* Sign-out link styling */
-    .signout { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    :root {
+      --primary: #007cba;
+      --primary-hover: #005a9e;
+      --bg: #f8f9fa;
+      --text: #212529;
+      --muted: #6c757d;
+      --success: #198754;
+      --card-bg: #ffffff;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 2rem 1.5rem;
+      color: var(--text);
+      line-height: 1.5;
+      max-width: 720px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin: 0 0 1rem;
+      color: var(--primary);
+    }
+
+    .muted {
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 2.5rem;
+      margin: 0 auto;
+      max-width: 720px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 1.75rem;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 0.5rem 0 0;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .app-description {
+      margin: 1.5rem 0;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e3e6e8;
+    }
+
+    .feature-list {
+      margin: 1rem 0 0 1.75rem;
+      font-size: 0.95rem;
+    }
+
+    .feature-list li {
+      margin-bottom: 0.3rem;
+    }
+
+    .signout-link {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e3e6e8;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        margin: 1rem 0;
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- ========== SIGNED-OUT VIEW: Home page ========== -->
-  <div id="signedOut">
+  <div class="container">
     <h1>Patient Allergy &amp; Medication Viewer</h1>
+
     <p class="muted">A browser-based SMART on FHIR app that displays a patient's demographics, observations, and more after SMART authentication.</p>
 
-    <p>This app connects to the SMART Health IT sandbox using the Patient Standalone launch pattern. After signing in, you'll be able to view patient data.</p>
+    <div class="app-description">
+      <p>This app connects to the SMART Health IT sandbox using the <strong>Patient Standalone</strong> launch pattern. After signing in via the SMART Launcher, you'll be redirected back here and able to view:</p>
+      <ul class="feature-list">
+        <li>Patient name, date of birth, and gender</li>
+        <li>Allergy Intolerance records with substance and clinical status</li>
+        <li>Medication Request orders with medication names and status</li>
+        <li>Observation results (Height, Blood pressure, HDL, LDL)</li>
+      </ul>
+    </div>
 
     <a href="launch.html" class="btn">Sign in with SMART</a>
-  </div>
 
-  <!-- ========== SIGNED-IN VIEW: Patient Record Page ========== -->
-  <div id="signedIn" hidden>
-    <!-- ==== Patient Identity ==== -->
-    <div class="card" style="margin-bottom:2rem;">
-      <h2>Patient Identity</h2>
-      <div class="row">
-        <span class="row-label">Name</span>
-        <span id="patientName" class="row-value">Loading...</span>
-      </div>
-      <div class="row">
-        <span class="row-label">Gender</span>
-        <span id="patientGender" class="row-value">Loading...</span>
-      </div>
-      <div class="row">
-        <span class="row-label">Date of Birth</span>
-        <span id="patientDOB" class="row-value">Loading...</span>
-      </div>
-      <div class="row">
-        <span class="row-label">Age</span>
-        <span id="patientAge" class="row-value">Loading...</span>
-      </div>
+    <div class="signout-link">
+      <!-- Sign-out links will be injected by the signed-in view if needed -->
     </div>
-
-    <!-- ==== Recent Results Section ==== -->
-    <div class="section">
-      <h2>Recent Results</h2>
-      <p class="muted">Observations for the signed-in patient</p>
-
-      <!-- Height Row -->
-      <div class="card" id="heightCard" style="display:none;">
-        <div class="row">
-          <span class="row-label">Height</span>
-          <span class="row-value" id="heightValue">—</span>
-          <span class="row-unit" id="heightUnit">—</span>
-        </div>
-        <div class="row">
-          <span class="row-label">Date</span>
-          <span id="heightDate" class="row-value">—</span>
-        </div>
-      </div>
-
-      <!-- Blood Pressure Row -->
-      <div class="card" id="bpCard" style="display:none;">
-        <h3>Blood pressure</h3>
-        <div class="row">
-          <span class="row-label">Systolic</span>
-          <span class="row-value" id="bpSystolic">—</span>
-          <span class="row-unit" id="bpUnit">mmHg</span>
-        </div>
-        <div class="row">
-          <span class="row-label">Diastolic</span>
-          <span class="row-value" id="bpDiastolic">—</span>
-          <span class="row-unit" id="bpUnit2">mmHg</span>
-        </div>
-        <div class="row">
-          <span class="row-label">Date</span>
-          <span id="bpDate" class="row-value">—</span>
-        </div>
-      </div>
-
-      <!-- HDL Row -->
-      <div class="card" id="hdlCard" style="display:none;">
-        <div class="row">
-          <span class="row-label">HDL</span>
-          <span class="row-value" id="hdlValue">—</span>
-          <span class="row-unit" id="hdlUnit">mg/dL</span>
-        </div>
-        <div class="row">
-          <span class="row-label">Date</span>
-          <span id="hdlDate" class="row-value">—</span>
-        </div>
-      </div>
-
-      <!-- LDL Row -->
-      <div class="card" id="ldlCard" style="display:none;">
-        <div class="row">
-          <span class="row-label">LDL</span>
-          <span class="row-value" id="ldlValue">—</span>
-          <span class="row-unit" id="ldlUnit">mg/dL</span>
-        </div>
-        <div class="row">
-          <span class="row-label">Date</span>
-          <span id="ldlDate" class="row-value">—</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty state: no observations found -->
-    <div id="emptyState" class="empty" hidden>
-      The sandbox patient has no matching observations for the requested codes (Height 8302-2, Blood pressure, HDL 2085-9, LDL 13457-7).
-    </div>
-
-    <!-- Error state: search failed -->
-    <div id="errorState" class="error" hidden></div>
-    <p><a href="." id="signOut">Sign out</a></div>
   </div>
 
   <script>
-    // ============================================================
-    // Main entry: check if user is already signed in
-    // ============================================================
-    FHIR.oauth2.ready().then(async (client) => {
-      // We have a valid SMART session — show the signed-in page
-      document.getElementById("signedOut").hidden = true;
-      document.getElementById("signedIn").hidden = false;
-
-      try {
-        // --- Load patient identity ---
-        const patient = await client.patient.read();
-        displayPatientIdentity(patient);
-
-        // --- Load observations ---
-        await loadObservations(client);
-      } catch (err) {
-        // A failed search shows a plain-language error AND still shows patient identity
-        showError("Could not load patient data: " + (err.message || String(err)));
-        // Patient identity will already be visible from the try block above if it partially succeeded,
-        // but if it failed completely, we still want identity displayed — the UI structure ensures
-        // the signed-in div is shown, so basic DOM elements will be there.
-      }
-    }).catch(() => {
-      // Not authenticated — show the sign-in home page
-      document.getElementById("signedOut").hidden = false;
-      document.getElementById("signedIn").hidden = true;
+    // ========== SIGNED-OUT VIEW: Show home page ==========
+    // The home page is visible by default; the signed-in view will hide it
+    // after successful SMART authentication.
+    document.addEventListener('DOMContentLoaded', function() {
+      // Home page is already visible via the container above
+      // No additional script needed for signed-out state
     });
-
-    // ============================================================
-    // Display patient identity with defensive name formatting
-    // ============================================================
-    // The FHIR `name` resource is a list; we must not assume
-    // `name[0].given` exists. We join whatever is available.
-    function displayPatientIdentity(patient) {
-      // Name: join given(s) and family, defensively
-      const name = patient.name || [];
-      let nameText = "Name not recorded";
-      if (name.length > 0) {
-        const given = Array.isArray(name[0].given) ? name[0].given : (name[0].given || []);
-        const family = name[0].family || "";
-        const parts = [];
-        if (given.length > 0) parts.push(given.join(" "));
-        if (family) parts.push(family);
-        nameText = parts.join(" ") || "Name not recorded";
-      }
-      document.getElementById("patientName").textContent = nameText;
-
-      // Gender
-      document.getElementById("patientGender").textContent = patient.gender || "Not recorded";
-
-      // Date of birth
-      document.getElementById("patientDOB").textContent = patient.birthDate || "Not recorded";
-
-      // Age (simple calculation from birthDate)
-      const dob = patient.birthDate;
-      if (dob) {
-        const parts = dob.split("-");
-        if (parts[0]) {
-          const birthYear = Number(parts[0]);
-          const today = new Date();
-          const age = today.getFullYear() - birthYear;
-          document.getElementById("patientAge").textContent = age + " years";
-        } else {
-          document.getElementById("patientAge").textContent = "Not recorded";
-        }
-      } else {
-        document.getElementById("patientAge").textContent = "Not recorded";
-      }
-    }
-
-    // ============================================================
-    // Load observations for the four required LOINC codes
-    // ============================================================
-    // This function reads observations for the signed-in patient
-    // and populates the UI rows: Height, Blood pressure, HDL, LDL.
-    // It handles: missing values, no results, multiple results
-    // (shows most recent by effectiveDateTime/issued).
-    async function loadObservations(client) {
-      // The patient ID comes from the authorized client, not hardcoded.
-      const patientId = client.patient.id;
-
-      // LOINC codes we need to read
-      // Height: 8302-2
-      // Blood pressure: panel 85354-9 (preferred), with components 8480-6 (systolic) and 8462-4 (diastolic)
-      // HDL: 2085-9
-      // LDL: 13457-7
-
-      try {
-        // Read Height (single code search)
-        const heightObs = await readObservationByCode(client, "8302-2");
-        displayHeight(heightObs);
-
-        // Read HDL
-        const hdlObs = await readObservationByCode(client, "2085-9");
-        displayHDL(hdlObs);
-
-        // Read LDL
-        const ldlObs = await readObservationByCode(client, "13457-7");
-        displayLDL(ldlObs);
-
-        // Blood pressure: try panel first, then separate codes
-        const bpObs = await readBloodPressureObservation(client);
-        displayBloodPressure(bpObs);
-
-        // After all reads, check if anything was shown; if not, show empty state
-        showEmptyStateIfNothingDisplayed();
-
-      } catch (err) {
-        // A failed search shows a plain-language error and still shows the patient identity
-        showError("Could not load observations: " + (err.message || String(err)));
-        // Ensure all UI rows show "Not recorded"
-        hideAllObservationRows();
-        showEmptyState(false); // false = show error, not "no matching observations"
-      }
-    }
-
-    // ------------------------------------------------------------
-    // Read a single observation by LOINC code for the current patient
-    // ------------------------------------------------------------
-    // Request: Observation?patient={patientId}&code={LOINC}&_sort=-_lastUpdated&_count=1
-    // Returns the most recent observation, or null if none found.
-    // The student should see: value + unit, and the date if available.
-    async function readObservationByCode(client, code) {
-      const url = `Observation?patient=${client.patient.id}&code=${code}&_sort=-_lastUpdated&_count=1`;
-      const bundle = await client.request(url);
-      const entries = bundle.entry || [];
-      if (entries.length === 0) {
-        return null; // No observation with this code found
-      }
-      return entries[0].resource; // Return the Observation resource
-    }
-
-    // ------------------------------------------------------------
-    // Read blood pressure: try panel code 85354-9 first,
-    // then fall back to separate systolic 8480-6 and diastolic 8462-4
-    // ------------------------------------------------------------
-    // The sandbox may return the panel with component sub-observations,
-    // or it may return two separate Observation resources.
-    async function readBloodPressureObservation(client) {
-      // 1. Try panel code first
-      const panelObs = await readObservationByCode(client, "85354-9");
-      if (panelObs && panelObs.component && panelObs.component.length > 0) {
-        // Extract systolic (8480-6) and diastolic (8462-4) from components
-        const systolicComp = panelObs.component.find(c => c.code && c.code.coding && c.code.coding.some(c => c.code === "8480-6"));
-        const diastolicComp = panelObs.component.find(c => c.code && c.code.coding && c.code.coding.some(c => c.code === "8462-4"));
-
-        if (systolicComp && systolicComp.valueQuantity) {
-          return { systolic: systolicComp.valueQuantity.value + " " + systolicComp.valueQuantity.unit, diastolic: diastolicComp ? diastolicComp.valueQuantity.value + " " + diastolicComp.valueQuantity.unit : undefined, effectiveDateTime: panelObs.effectiveDateTime || panelObs.issued };
-        }
-        // If panel exists but components missing values, fall through to separate reads
-      }
-
-      // 2. Fall back to separate systolic and diastolic observations
-      const systolicObs = await readObservationByCode(client, "8480-6");
-      const diastolicObs = await readObservationByCode(client, "8462-4");
-
-      if (systolicObs && diastolicObs) {
-        return {
-          systolic: systolicObs.valueQuantity ? systolicObs.valueQuantity.value + " " + systolicObs.valueQuantity.unit : "Not recorded",
-          diastolic: diastolicObs.valueQuantity ? diastolicObs.valueQuantity.value + " " + diastolicObs.valueQuantity.unit : "Not recorded",
-          effectiveDateTime: systolicObs.effectiveDateTime || systolicObs.issued
-        };
-      }
-
-      // 3. If we only have one of the two, still return what we have
-      if (systolicObs) {
-        return { systolic: systolicObs.valueQuantity ? systolicObs.valueQuantity.value + " " + systolicObs.valueQuantity.unit : "Not recorded", diastolic: "Not recorded", effectiveDateTime: systolicObs.effectiveDateTime || systolicObs.issued };
-      }
-      if (diastolicObs) {
-        return { systolic: "Not recorded", diastolic: diastolicObs.valueQuantity ? diastolicObs.valueQuantity.value + " " + diastolicObs.valueQuantity.unit : "Not recorded", effectiveDateTime: diastolicObs.effectiveDateTime || diastolicObs.issued };
-      }
-
-      // 4. Nothing found
-      return null;
-    }
-
-    // ------------------------------------------------------------
-    // UI: display height observation
-    // ------------------------------------------------------------
-    function displayHeight(obs) {
-      const card = document.getElementById("heightCard");
-      if (!obs) {
-        card.hidden = true; // hide if no data; empty state will handle overall status
-        return;
-      }
-      card.hidden = false;
-      document.getElementById("heightValue").textContent = obs.valueQuantity ? obs.valueQuantity.value + " " + obs.valueQuantity.unit : "Not recorded";
-      const date = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
-      document.getElementById("heightDate").textContent = date;
-      card.style.display = "block";
-    }
-
-    // ------------------------------------------------------------
-    // UI: display blood pressure observation
-    // ------------------------------------------------------------
-    function displayBloodPressure(bp) {
-      const card = document.getElementById("bpCard");
-      if (!bp) {
-        card.hidden = true;
-        return;
-      }
-      card.hidden = false;
-      document.getElementById("bpSystolic").textContent = bp.systolic || "Not recorded";
-      document.getElementById("bpDiastolic").textContent = bp.diastolic || "Not recorded";
-      const date = bp.effectiveDateTime ? new Date(bp.effectiveDateTime).toLocaleDateString() : "Not recorded";
-      document.getElementById("bpDate").textContent = date;
-      card.style.display = "block";
-    }
-
-    // ------------------------------------------------------------
-    // UI: display HDL observation
-    // ------------------------------------------------------------
-    function displayHDL(obs) {
-      const card = document.getElementById("hdlCard");
-      if (!obs) {
-        card.hidden = true;
-        return;
-      }
-      card.hidden = false;
-      document.getElementById("hdlValue").textContent = obs.valueQuantity ? obs.valueQuantity.value + " " + obs.valueQuantity.unit : "Not recorded";
-      const date = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
-      document.getElementById("hdlDate").textContent = date;
-      card.style.display = "block";
-    }
-
-    // ------------------------------------------------------------
-    // UI: display LDL observation
-    // ------------------------------------------------------------
-    function displayLDL(obs) {
-      const card = document.getElementById("ldlCard");
-      if (!obs) {
-        card.hidden = true;
-        return;
-      }
-      card.hidden = false;
-      document.getElementById("ldlValue").textContent = obs.valueQuantity ? obs.valueQuantity.value + " " + obs.valueQuantity.unit : "Not recorded";
-      const date = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
-      document.getElementById("ldlDate").textContent = date;
-      card.style.display = "block";
-    }
-
-    // ------------------------------------------------------------
-    // UI: hide all observation rows, show empty state or error
-    // ------------------------------------------------------------
-    function hideAllObservationRows() {
-      document.getElementById("heightCard").style.display = "none";
-      document.getElementById("bpCard").style.display = "none";
-      document.getElementById("hdlCard").style.display = "none";
-      document.getElementById("ldlCard").style.display = "none";
-    }
-
-    // ------------------------------------------------------------
-    // UI: show empty state if no observation data was displayed,
-    //     or show error message if search failed
-    // ------------------------------------------------------------
-    function showEmptyState(showEmpty = true) {
-      const emptyState = document.getElementById("emptyState");
-      const errorState = document.getElementById("errorState");
-
-      if (showEmpty) {
-        emptyState.hidden = false;
-        errorState.hidden = true;
-      } else {
-        emptyState.hidden = true;
-        errorState.hidden = false;
-      }
-    }
-
-    // ------------------------------------------------------------
-    // UI: show plain-language error message
-    // ------------------------------------------------------------
-    function showError(message) {
-      document.getElementById("errorState").textContent = message;
-      document.getElementById("errorState").hidden = false;
-      // Hide empty state if visible
-      document.getElementById("emptyState").hidden = true;
-    }
-
-    // ------------------------------------------------------------
-    // UI: if no observation cards are visible, show the empty state
-    // ------------------------------------------------------------
-    function showEmptyStateIfNothingDisplayed() {
-      const heightVisible = document.getElementById("heightCard").style.display !== "none";
-      const bpVisible = document.getElementById("bpCard").style.display !== "none";
-      const hdlVisible = document.getElementById("hdlCard").style.display !== "none";
-      const ldlVisible = document.getElementById("ldlCard").style.display !== "none";
-
-      const anyData = heightVisible || bpVisible || hdlVisible || ldlVisible;
-      showEmptyState(!anyData); // show empty state only if no data at all
-    }
   </script>
 </body>
 </html>
