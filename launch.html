@@ -10,10 +10,10 @@
   <script>
     FHIR.oauth2.authorize({
       clientId: "my-allergy-med-viewer",
-      scope: "launch/patient patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read openid fhirUser",
-      redirectUri: "index.html",
+       scope: "launch/patient patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read openid fhirUser",
+      redirectUri: "https://launch.smarthealthit.org/v/r4/fhir/index.html",
       // Standard public SMART sandbox (you can also pass ?iss= via the launcher)
-      iss: new URLSearchParams(window.location.search).get("iss") || "https://launch.smarthealthit.org/v/r4/fhir"
+      iss: new URLSearchParams(window.location.search).get("iss") || "https://launch.smarthealthit.org/v/r4/sim/WzMsImJlZWI4MTMxLWJkMmYtNDZlNy1hYTEwLTY1NTMzNDNkMzJjZSIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir"
     });
   </script>
 </body>
