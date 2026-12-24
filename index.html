@@ -2,42 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Patient Allergy & Medication Viewer</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-    .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 0.75rem; }
+    body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.5; max-width: 720px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; margin: 1rem 0; display: none; }
+    .card.visible { display: block; }
+    .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 0.75rem; margin: 1rem 0; }
+    h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+    p.muted { color: #666; margin-bottom: 2rem; }
+    .btn { display: inline-block; padding: 0.75rem 1.5rem; background: #007cba; color: white; text-decoration: none; border-radius: 4px; font-size: 1rem; }
+    .btn:hover { background: #005a9e; }
+    #home { margin-bottom: 2rem; }
+    #patientInfo { margin-top: 2rem; }
   </style>
 </head>
 <body>
-  <h1>Patient Allergy &amp; Medication Viewer</h1>
-  <select id="patientSwitcher" style="margin-bottom:1rem;padding:0.5rem;"></select>
-  <div id="patient" class="card">Loading patient...</div>
-  <div id="allergies" class="card">Loading allergies...</div>
-  <div id="meds" class="card">Loading medications...</div>
+  <div id="home">
+    <h1>Patient Allergy &amp; Medication Viewer</h1>
+    <p class="muted">A browser-based SMART on FHIR app that displays a patient's demographics, allergies, and medications after SMART authentication.</p>
+
+    <p>This app connects to the SMART Health IT sandbox using the Patient Standalone launch pattern. After signing in, you'll be able to view:</p>
+    <ul style="margin: 1rem 0 0 1.5rem;">
+      <li>Patient name, date of birth, and gender</li>
+      <li>Allergy Intolerance records with substance and clinical status</li>
+      <li>Medication Request orders with medication names and status</li>
+    </ul>
+
+    <a href="launch.html" class="btn">Sign in with SMART</a>
+  </div>
+
+  <div id="patientInfo" class="card">
+    <h2 id="patientName">Loading patient...</h2>
+    <div id="patientDetails">
+      <p><strong>DOB:</strong> <span id="patientDOB">Not recorded</span> | <strong>Gender:</strong> <span id="patientGender">Not recorded</span></p>
+    </div>
+    <div id="patientAllergies" class="card" style="margin: 1rem 0; padding: 1rem; background: #f8f9fa;">
+      <h3>Allergies</h3>
+      <p id="allergyText">Loading allergies...</p>
+    </div>
+    <div id="patientMeds" class="card" style="margin: 1rem 0; padding: 1rem; background: #f8f9fa;">
+      <h3>Medications</h3>
+      <p id="medText">Loading medications...</p>
+    </div>
+  </div>
 
   <script>
+    document.getElementById("home").style.display = "block";
+    document.getElementById("patientInfo").style.display = "none";
+
     FHIR.oauth2.ready().then(async (client) => {
-      // 1. Patient Demographics
+      // We came back from SMART auth - show patient info
+      document.getElementById("home").style.display = "none";
+      document.getElementById("patientInfo").style.display = "block";
+
+      // Patient demographics
       const patient = await client.patient.read();
       const name = patient.name?.[0]
         ? `${patient.name[0].given?.join(" ") || ""} ${patient.name[0].family || ""}`.trim()
         : "Name unavailable";
-      document.getElementById("patient").innerHTML = `
-        <h2>${name}</h2>
-        <p><strong>DOB:</strong> ${patient.birthDate || "Not recorded"} | <strong>Gender:</strong> ${patient.gender || "Not recorded"}</p>
-      `;
+      document.getElementById("patientName").textContent = name;
+      document.getElementById("patientDOB").textContent = patient.birthDate || "Not recorded";
+      document.getElementById("patientGender").textContent = patient.gender || "Not recorded";
 
-      // 2. Allergies (with safe missing-data handling for Req 4)
+      // Allergies
       try {
         const allergyBundle = await client.request(`AllergyIntolerance?patient=${client.patient.id}`);
         const entries = allergyBundle.entry || [];
         if (entries.length === 0) {
-          document.getElementById("allergies").innerHTML = `
-            <h2>Allergies</h2>
-            <p class="warning">Allergy information unavailable or not recorded — <strong>do not assume No Known Allergies.</strong></p>
-          `;
+          document.getElementById("allergyText").textContent = "No allergies recorded — do not assume No Known Allergies.";
         } else {
           const items = entries.map(e => {
             const a = e.resource;
@@ -45,21 +79,18 @@
             const status = a.clinicalStatus?.coding?.[0]?.code || "status unknown";
             return `<li><strong>${substance}</strong> (${status})</li>`;
           }).join("");
-          document.getElementById("allergies").innerHTML = `<h2>Allergies</h2><ul>${items}</ul>`;
+          document.getElementById("allergyText").innerHTML = `<ul>${items}</ul>`;
         }
       } catch {
-        document.getElementById("allergies").innerHTML = `
-          <h2>Allergies</h2>
-          <p class="warning">Could not retrieve allergy records — <strong>do not assume No Known Allergies.</strong></p>
-        `;
+        document.getElementById("allergyText").textContent = "Could not retrieve allergy records.";
       }
 
-      // 3. Medications
+      // Medications
       try {
         const medBundle = await client.request(`MedicationRequest?patient=${client.patient.id}`);
         const entries = medBundle.entry || [];
         if (entries.length === 0) {
-          document.getElementById("meds").innerHTML = `<h2>Medications</h2><p>No medication orders returned for this patient.</p>`;
+          document.getElementById("medText").textContent = "No medication orders returned for this patient.";
         } else {
           const items = entries.map(e => {
             const m = e.resource;
@@ -67,55 +98,14 @@
             const status = m.status || "status unknown";
             return `<li><strong>${medName}</strong> (${status})</li>`;
           }).join("");
-          document.getElementById("meds").innerHTML = `<h2>Medications</h2><ul>${items}</ul>`;
+          document.getElementById("medText").innerHTML = `<ul>${items}</ul>`;
         }
       } catch {
-        document.getElementById("meds").innerHTML = `<h2>Medications</h2><p class="warning">Medication records unavailable.</p>`;
+        document.getElementById("medText").textContent = "Could not retrieve medication records.";
       }
-    }).catch(err => {
-      document.body.innerHTML = `<p class="warning">SMART Authorization Error: ${err.message}</p>`;
+    }).catch(() => {
+      // Not authenticated yet - show home page (already visible)
     });
-
-    // Patient switcher: re-launches with new patient via ?patient param
-    (function() {
-      var client = null;
-      FHIR.oauth2.ready().then(function(c) { client = c; });
-      var switcher = document.getElementById("patientSwitcher");
-      var currentPatientId = "";
-
-      function loadPatients() {
-        var options = [
-          {id: "beeb8131-bd2f-46e7-aa10-6553343d32ce", name: "Patient beeb8131-bd2f-46e7-aa10-6553343d32ce"},
-          {id: "918e8c91-8514-488f-b4b5-9a7b1c1d9a5f", name: "Patient 918e8c91-8514-488f-b4b5-9a7b1c1d9a5f"},
-          {id: "c78a1e2d-6f8b-4d1a-a7f0-3c2e7b9d5a6e", name: "Patient c78a1e2d-6f8b-4d1a-a7f0-3c2e7b9d5a6e"}
-        ];
-        switcher.innerHTML = "";
-        options.forEach(function(o) {
-          var opt = document.createElement("option");
-          opt.value = o.id;
-          opt.textContent = o.name;
-          if (o.id === currentPatientId) opt.selected = true;
-          switcher.appendChild(opt);
-        });
-      }
-
-      switcher.addEventListener("change", function() {
-        var newId = this.value;
-        if (!newId) return;
-        currentPatientId = newId;
-        // Reload app with new patient by navigating to launch with ?patient=
-        var launchUrl = window.location.origin + "/launch.html?patient=" + encodeURIComponent(newId);
-        window.location.href = launchUrl;
-      });
-
-      // Initialize after first auth
-      var checkAuth = setInterval(function() {
-        if (client) {
-          loadPatients();
-          clearInterval(checkAuth);
-        }
-      }, 200);
-    })();
   </script>
 </body>
 </html>
