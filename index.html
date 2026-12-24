@@ -12,7 +12,6 @@
       --bg: #f8f9fa;
       --text: #212529;
       --muted: #6c757d;
-      --success: #198754;
       --card-bg: #ffffff;
     }
 
@@ -106,7 +105,7 @@
 <body>
 
   <div class="container">
-    <h1>Patient Allergy &amp; Medication Viewer</h1>
+    <h1>Patient Allergy & Medication Viewer</h1>
 
     <p class="muted">A browser-based SMART on FHIR app that displays a patient's demographics, observations, and more after SMART authentication.</p>
 
@@ -123,18 +122,192 @@
     <a href="launch.html" class="btn">Sign in with SMART</a>
 
     <div class="signout-link">
-      <!-- Sign-out links will be injected by the signed-in view if needed -->
+      <!-- Sign-out links will appear after sign-in -->
     </div>
   </div>
 
   <script>
-    // ========== SIGNED-OUT VIEW: Show home page ==========
-    // The home page is visible by default; the signed-in view will hide it
-    // after successful SMART authentication.
-    document.addEventListener('DOMContentLoaded', function() {
-      // Home page is already visible via the container above
-      // No additional script needed for signed-out state
+    // ============================================================
+    // Main entry: check SMART authentication status
+    // ============================================================
+    // FHIR.oauth2.ready() triggers when the browser is redirected back
+    // from the SMART sandbox after the user signs in and selects a patient.
+    // If there's no active session, the .catch() handler shows the home page.
+    FHIR.oauth2.ready().then(async (client) => {
+      // We have a valid SMART session — show the patient record page
+      document.querySelector(".container").style.display = "none";
+      document.getElementById("signedIn").style.display = "block";
+
+      // --- Load patient identity ---
+      const patient = await client.patient.read();
+      const name = patient.name?.[0]
+        ? `${patient.name[0].given?.join(" ") || ""} ${patient.name[0].family || ""}`.trim()
+        : "Name unavailable";
+      document.getElementById("patientName").textContent = name;
+      document.getElementById("patientGender").textContent = patient.gender || "Not recorded";
+      document.getElementById("patientDOB").textContent = patient.birthDate || "Not recorded";
+
+      // --- Load observations ---
+      try {
+        // Height (LOINC 8302-2)
+        const heightObs = await client.request(`Observation?patient=${client.patient.id}&code=8302-2&_sort=-_lastUpdated&_count=1`);
+        const heightEntries = heightObs.entry || [];
+        if (heightEntries.length > 0) {
+          const obs = heightEntries[0].resource;
+          document.getElementById("heightValue").textContent = obs.valueQuantity ? obs.valueQuantity.value + " " + obs.valueQuantity.unit : "Not recorded";
+          document.getElementById("heightDate").textContent = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
+          document.getElementById("heightCard").style.display = "block";
+        }
+
+        // Blood pressure (panel 85354-9)
+        const bpObs = await client.request(`Observation?patient=${client.patient.id}&code=85354-9&_sort=-_lastUpdated&_count=1`);
+        const bpEntries = bpObs.entry || [];
+        if (bpEntries.length > 0) {
+          const obs = bpEntries[0].resource;
+          if (obs.component && obs.component.length > 0) {
+            const systolicComp = obs.component.find(c => c.code && c.code.coding && c.code.coding.some(c => c.code === "8480-6"));
+            const diastolicComp = obs.component.find(c => c.code && c.code.coding && c.code.coding.some(c => c.code === "8462-4"));
+            if (systolicComp && systolicComp.valueQuantity) {
+              document.getElementById("bpSystolic").textContent = systolicComp.valueQuantity.value + " " + systolicComp.valueQuantity.unit;
+            }
+            if (diastolicComp && diastolicComp.valueQuantity) {
+              document.getElementById("bpDiastolic").textContent = diastolicComp.valueQuantity.value + " " + diastolicComp.valueQuantity.unit;
+            }
+          }
+          document.getElementById("bpDate").textContent = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
+          document.getElementById("bpCard").style.display = "block";
+        }
+
+        // HDL (LOINC 2085-9)
+        const hdlObs = await client.request(`Observation?patient=${client.patient.id}&code=2085-9&_sort=-_lastUpdated&_count=1`);
+        const hdlEntries = hdlObs.entry || [];
+        if (hdlEntries.length > 0) {
+          const obs = hdlEntries[0].resource;
+          document.getElementById("hdlValue").textContent = obs.valueQuantity ? obs.valueQuantity.value + " " + obs.valueQuantity.unit : "Not recorded";
+          document.getElementById("hdlDate").textContent = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
+          document.getElementById("hdlCard").style.display = "block";
+        }
+
+        // LDL (LOINC 13457-7)
+        const ldlObs = await client.request(`Observation?patient=${client.patient.id}&code=13457-7&_sort=-_lastUpdated&_count=1`);
+        const ldlEntries = ldlObs.entry || [];
+        if (ldlEntries.length > 0) {
+          const obs = ldlEntries[0].resource;
+          document.getElementById("ldlValue").textContent = obs.valueQuantity ? obs.valueQuantity.value + " " + obs.valueQuantity.unit : "Not recorded";
+          document.getElementById("ldlDate").textContent = obs.effectiveDateTime ? new Date(obs.effectiveDateTime).toLocaleDateString() : "Not recorded";
+          document.getElementById("ldlCard").style.display = "block";
+        }
+
+      } catch (err) {
+        showError("Could not load observations: " + (err.message || String(err)));
+      }
+    }).catch(() => {
+      // No active SMART session — ensure home page is visible
+      document.querySelector(".container").style.display = "block";
+      document.getElementById("signedIn").style.display = "none";
     });
+
+    // ============================================================
+    // Sign out: clear session and return to home page
+    // ============================================================
+    function signOut() {
+      sessionStorage.clear();
+      location.href = location.origin + "/";
+    }
   </script>
+
+  <!-- ========== SIGNED-IN VIEW: Patient Record Page ========== -->
+  <div id="signedIn" style="display:none;">
+    <!-- ==== Patient Identity ==== -->
+    <div class="card" style="margin-bottom:2rem;">
+      <h2>Patient Identity</h2>
+      <p><strong>Name:</strong> <span id="patientName">Loading...</span></p>
+      <p><strong>Gender:</strong> <span id="patientGender">Loading...</span></p>
+      <p><strong>Date of Birth:</strong> <span id="patientDOB">Loading...</span></p>
+    </div>
+
+    <!-- ==== Recent Results Section ==== -->
+    <div class="section">
+      <h2>Recent Results</h2>
+      <p class="muted">Observations for the signed-in patient</p>
+
+      <!-- Height Row -->
+      <div class="card" id="heightCard" style="display:none;">
+        <div class="row">
+          <span class="row-label">Height</span>
+          <span class="row-value" id="heightValue">—</span>
+          <span class="row-unit" id="heightUnit">—</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Date</span>
+          <span id="heightDate">—</span>
+        </div>
+      </div>
+
+      <!-- Blood Pressure Row -->
+      <div class="card" id="bpCard" style="display:none;">
+        <h3>Blood pressure</h3>
+        <div class="row">
+          <span class="row-label">Systolic</span>
+          <span class="row-value" id="bpSystolic">—</span>
+          <span class="row-unit" id="bpUnit">mmHg</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Diastolic</span>
+          <span class="row-value" id="bpDiastolic">—</span>
+          <span class="row-unit" id="bpUnit2">mmHg</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Date</span>
+          <span id="bpDate">—</span>
+        </div>
+      </div>
+
+      <!-- HDL Row -->
+      <div class="card" id="hdlCard" style="display:none;">
+        <div class="row">
+          <span class="row-label">HDL</span>
+          <span class="row-value" id="hdlValue">—</span>
+          <span class="row-unit" id="hdlUnit">mg/dL</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Date</span>
+          <span id="hdlDate">—</span>
+        </div>
+      </div>
+
+      <!-- LDL Row -->
+      <div class="card" id="ldlCard" style="display:none;">
+        <div class="row">
+          <span class="row-label">LDL</span>
+          <span class="row-value" id="ldlValue">—</span>
+          <span class="row-unit" id="ldlUnit">mg/dL</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Date</span>
+          <span id="ldlDate">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state: no observations found -->
+    <div id="emptyState" class="empty" hidden>
+      The sandbox patient has no matching observations for the requested codes.
+    </div>
+
+    <!-- Error state: search failed -->
+    <div id="errorState" class="error" hidden></div>
+    <p><a href="#" id="signOut">Sign out</a></div>
+  </div>
+
+  <!-- ========== SIGNED-OUT VIEW: Home page ========== -->
+  <!-- Hidden when FHIR.oauth2.ready() succeeds; shown when it fails -->
+  <div id="signedOut" style="display:block;">
+    <h1>Patient Allergy &amp; Medication Viewer</h1>
+    <p class="muted">A browser-based SMART on FHIR app that displays a patient's demographics, observations, and more after SMART authentication.</p>
+    <p>This app connects to the SMART Health IT sandbox using the Patient Standalone launch pattern.</p>
+    <a href="launch.html" class="btn">Sign in with SMART</a>
+  </div>
+
 </body>
 </html>
