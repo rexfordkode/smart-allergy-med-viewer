@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Launching SMART App...</title>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
+</head>
+<body>
+  <p>Redirecting to authorization server...</p>
+  <script>
+    FHIR.oauth2.authorize({
+      clientId: "my-allergy-med-viewer",
+      scope: "launch/patient patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read openid fhirUser",
+      redirectUri: "index.html",
+      // Standard public SMART sandbox (you can also pass ?iss= via the launcher)
+      iss: new URLSearchParams(window.location.search).get("iss") || "https://launch.smarthealthit.org/v/r4/fhir"
+    });
+  </script>
+</body>
+</html>
