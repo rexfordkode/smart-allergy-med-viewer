@@ -17,11 +17,13 @@
     // because the launch type is patient-standalone (the 3 below).
     // A different iss on the query string wins, so the SMART Launcher can
     // still start this same page.
+    // Updated launchOptions: changed last values from 0,1, to 1,1 to enable
+    // the full patient selector with multiple patients in the sandbox.
     var launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
       "", "", "", "", "", "", "",
-      0, 1, ""
+      1, 1, ""
     ];
 
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
