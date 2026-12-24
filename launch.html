@@ -6,20 +6,8 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
 </head>
 <body>
-  <p>Select a patient and redirecting to authorization server...</p>
-  <select id="patientSelector" style="margin-bottom:1rem;padding:0.5rem;">
-    <option value="">-- Select patient --</option>
-    <option value="beeb8131-bd2f-46e7-aa10-6553343d32ce">Patient beeb8131-bd2f-46e7-aa10-6553343d32ce (default)</option>
-    <option value="918e8c91-8514-488f-b4b5-9a7b1c1d9a5f">Patient 918e8c91-8514-488f-b4b5-9a7b1c1d9a5f</option>
-    <option value="c78a1e2d-6f8b-4d1a-a7f0-3c2e7b9d5a6e">Patient c78a1e2d-6f8b-4d1a-a7f0-3c2e7b9d5a6e</option>
-  </select>
+  <p>Redirecting to authorization server...</p>
   <script>
-    var patientId = "beeb8131-bd2f-46e7-aa10-6553343d32ce";
-    var patientSelector = document.getElementById("patientSelector");
-    patientSelector.addEventListener("change", function() {
-      patientId = this.value || "beeb8131-bd2f-46e7-aa10-6553343d32ce";
-    });
-
     FHIR.oauth2.authorize({
       clientId: "my-allergy-med-viewer",
       scope: "launch/patient patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read openid fhirUser",
