@@ -12,6 +12,7 @@
 </head>
 <body>
   <h1>Patient Allergy &amp; Medication Viewer</h1>
+  <select id="patientSwitcher" style="margin-bottom:1rem;padding:0.5rem;"></select>
   <div id="patient" class="card">Loading patient...</div>
   <div id="allergies" class="card">Loading allergies...</div>
   <div id="meds" class="card">Loading medications...</div>
@@ -74,6 +75,47 @@
     }).catch(err => {
       document.body.innerHTML = `<p class="warning">SMART Authorization Error: ${err.message}</p>`;
     });
+
+    // Patient switcher: re-launches with new patient via ?patient param
+    (function() {
+      var client = null;
+      FHIR.oauth2.ready().then(function(c) { client = c; });
+      var switcher = document.getElementById("patientSwitcher");
+      var currentPatientId = "";
+
+      function loadPatients() {
+        var options = [
+          {id: "beeb8131-bd2f-46e7-aa10-6553343d32ce", name: "Patient beeb8131-bd2f-46e7-aa10-6553343d32ce"},
+          {id: "918e8c91-8514-488f-b4b5-9a7b1c1d9a5f", name: "Patient 918e8c91-8514-488f-b4b5-9a7b1c1d9a5f"},
+          {id: "c78a1e2d-6f8b-4d1a-a7f0-3c2e7b9d5a6e", name: "Patient c78a1e2d-6f8b-4d1a-a7f0-3c2e7b9d5a6e"}
+        ];
+        switcher.innerHTML = "";
+        options.forEach(function(o) {
+          var opt = document.createElement("option");
+          opt.value = o.id;
+          opt.textContent = o.name;
+          if (o.id === currentPatientId) opt.selected = true;
+          switcher.appendChild(opt);
+        });
+      }
+
+      switcher.addEventListener("change", function() {
+        var newId = this.value;
+        if (!newId) return;
+        currentPatientId = newId;
+        // Reload app with new patient by navigating to launch with ?patient=
+        var launchUrl = window.location.origin + "/launch.html?patient=" + encodeURIComponent(newId);
+        window.location.href = launchUrl;
+      });
+
+      // Initialize after first auth
+      var checkAuth = setInterval(function() {
+        if (client) {
+          loadPatients();
+          clearInterval(checkAuth);
+        }
+      }, 200);
+    })();
   </script>
 </body>
 </html>
