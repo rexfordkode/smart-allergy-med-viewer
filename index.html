@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Patient Allergy & Medication Viewer</title>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 0.75rem; }
+  </style>
+</head>
+<body>
+  <h1>Patient Allergy &amp; Medication Viewer</h1>
+  <div id="patient" class="card">Loading patient...</div>
+  <div id="allergies" class="card">Loading allergies...</div>
+  <div id="meds" class="card">Loading medications...</div>
+
+  <script>
+    FHIR.oauth2.ready().then(async (client) => {
+      // 1. Patient Demographics
+      const patient = await client.patient.read();
+      const name = patient.name?.[0]
+        ? `${patient.name[0].given?.join(" ") || ""} ${patient.name[0].family || ""}`.trim()
+        : "Name unavailable";
+      document.getElementById("patient").innerHTML = `
+        <h2>${name}</h2>
+        <p><strong>DOB:</strong> ${patient.birthDate || "Not recorded"} | <strong>Gender:</strong> ${patient.gender || "Not recorded"}</p>
+      `;
+
+      // 2. Allergies (with safe missing-data handling for Req 4)
+      try {
+        const allergyBundle = await client.request(`AllergyIntolerance?patient=${client.patient.id}`);
+        const entries = allergyBundle.entry || [];
+        if (entries.length === 0) {
+          document.getElementById("allergies").innerHTML = `
+            <h2>Allergies</h2>
+            <p class="warning">Allergy information unavailable or not recorded — <strong>do not assume No Known Allergies.</strong></p>
+          `;
+        } else {
+          const items = entries.map(e => {
+            const a = e.resource;
+            const substance = a.code?.text || a.code?.coding?.[0]?.display || "Unknown substance";
+            const status = a.clinicalStatus?.coding?.[0]?.code || "status unknown";
+            return `<li><strong>${substance}</strong> (${status})</li>`;
+          }).join("");
+          document.getElementById("allergies").innerHTML = `<h2>Allergies</h2><ul>${items}</ul>`;
+        }
+      } catch {
+        document.getElementById("allergies").innerHTML = `
+          <h2>Allergies</h2>
+          <p class="warning">Could not retrieve allergy records — <strong>do not assume No Known Allergies.</strong></p>
+        `;
+      }
+
+      // 3. Medications
+      try {
+        const medBundle = await client.request(`MedicationRequest?patient=${client.patient.id}`);
+        const entries = medBundle.entry || [];
+        if (entries.length === 0) {
+          document.getElementById("meds").innerHTML = `<h2>Medications</h2><p>No medication orders returned for this patient.</p>`;
+        } else {
+          const items = entries.map(e => {
+            const m = e.resource;
+            const medName = m.medicationCodeableConcept?.text || m.medicationCodeableConcept?.coding?.[0]?.display || "Unnamed medication";
+            const status = m.status || "status unknown";
+            return `<li><strong>${medName}</strong> (${status})</li>`;
+          }).join("");
+          document.getElementById("meds").innerHTML = `<h2>Medications</h2><ul>${items}</ul>`;
+        }
+      } catch {
+        document.getElementById("meds").innerHTML = `<h2>Medications</h2><p class="warning">Medication records unavailable.</p>`;
+      }
+    }).catch(err => {
+      document.body.innerHTML = `<p class="warning">SMART Authorization Error: ${err.message}</p>`;
+    });
+  </script>
+</body>
+</html>
