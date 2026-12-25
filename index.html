@@ -9,8 +9,8 @@
     /* ========== ROOT VARIABLES & THEME ========== */
     :root {
       --primary: #1e3a8a;
-      --primary-hover: #1d4ed8;
-      --primary-light: #3b82f6;
+      --primary-hover: #1e40af;
+      --primary-light: #60a5fa;
       --background: #f8fafc;
       --background-subtle: #e2e8f0;
       --card: #ffffff;
@@ -20,9 +20,9 @@
       --success: #059669;
       --warning: #d97706;
       --error: #dc2626;
-      --radius: 12px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
       --transition-fast: 150ms ease;
       --transition-normal: 250ms ease;
     }
@@ -53,13 +53,16 @@
       align-items: center;
       justify-content: center;
       padding: 2rem;
+      background: var(--background);
     }
 
     .container {
       width: 100%;
-      max-width: 720px;
+      max-width: 840px;
       margin: 0 auto;
       padding: 2rem;
+      background: var(--card);
+      border-radius: 0 var(--radius) var(--radius) 0;
     }
 
     /* ========== TYPOGRAPHY ========== */
@@ -90,15 +93,15 @@
 
     .muted {
       color: var(--muted);
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
     }
 
     .label {
-      font-size: 0.75rem;
+      font-size: 0.6875rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.125rem;
       display: block;
     }
 
@@ -130,12 +133,13 @@
 
     .btn:hover {
       background: var(--primary-hover);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn:focus-visible {
       outline: 2px solid var(--primary-light);
-      outline-offset: 2px;
+      outline-offset: 3px;
     }
 
     .btn:disabled {
@@ -255,15 +259,15 @@
     .home-features {
       list-style: none;
       padding: 0;
-      margin: 2rem 0 0;
+      margin: var(--gap-md) 0 0;
       text-align: left;
       max-width: 400px;
     }
 
     .home-features li {
-      padding: 0.5rem 0;
+      padding: var(--gap-sm) 0;
       border-bottom: 1px solid var(--background-subtle);
-      margin-bottom: 0.5rem;
+      margin-bottom: var(--gap-sm);
     }
 
     .home-features li:last-child {
@@ -279,17 +283,17 @@
     }
 
     .patient-name {
-      font-size: 1.75rem;
-      font-weight: 600;
-      margin-bottom: 0.25rem;
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-bottom: var(--gap-sm);
     }
 
     .patient-details {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 1rem;
-      margin-top: 0.75rem;
+      gap: var(--gap-sm);
+      margin-top: var(--gap-sm);
     }
 
     .patient-detail {
@@ -344,7 +348,8 @@
 
     .obs-card:hover {
       border-color: var(--primary-light);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
     }
 
     .obs-icon {
@@ -394,7 +399,7 @@
 
     /* Sign out link */
     .signout {
-      margin-top: 1.5rem;
+      margin-top: var(--gap-md);
       text-align: center;
     }
 
@@ -402,6 +407,7 @@
       color: var(--primary);
       text-decoration: none;
       font-weight: 500;
+      font-size: 0.875rem;
       transition: var(--transition-fast);
     }
 
