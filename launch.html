@@ -2,23 +2,75 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Launching SMART App...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – Patient Allergy &amp; Medication Viewer</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --primary-light: #60a5fa;
+      --background: #f8fafc;
+      --background-subtle: #e2e8f0;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --error: #dc2626;
+      --radius: 12px;
+      --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.05);
+      --gap-xs: 0.25rem;
+      --gap-sm: 0.5rem;
+      --gap-md: 1rem;
+      --gap-lg: 1.5rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--background);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--gap-lg);
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: var(--gap-lg);
+      text-align: center;
+    }
+    h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 var(--gap-sm); color: var(--primary); }
+    p { color: var(--muted); line-height: 1.5; margin: var(--gap-sm) 0; }
+    .error { color: var(--error); margin-top: var(--gap-md); min-height: 1.25rem; }
+    .back { display: inline-block; margin-top: var(--gap-lg); color: var(--primary); text-decoration: none; font-size: 0.875rem; }
+    .back:hover { text-decoration: underline; }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid var(--background-subtle);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: var(--gap-md) auto 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+  <main class="card">
+    <h1>Sign in to continue</h1>
+    <p>You are being redirected to the SMART sandbox to choose a patient and sign in.</p>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="error" class="error"></p>
+    <a class="back" href="index.html">← Back to home</a>
   </main>
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
-    // Updated launchOptions: changed last values from 0,1, to 1,1 to enable
-    // the full patient selector with multiple patients in the sandbox.
     var launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
@@ -30,15 +82,9 @@
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
     FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
       clientId: "my-allergy-med-viewer",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
       scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Observation.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {

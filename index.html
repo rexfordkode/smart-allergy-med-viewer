@@ -6,7 +6,6 @@
   <title>Patient Allergy &amp; Medication Viewer</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
-    /* ========== ROOT VARIABLES & THEME ========== */
     :root {
       --primary: #1e3a8a;
       --primary-hover: #1e40af;
@@ -33,16 +32,8 @@
       --gap-md: 1rem;
       --gap-lg: 1.5rem;
     }
-
-    /* ========== BASE STYLES ========== */
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--background);
@@ -51,649 +42,303 @@
       color: var(--text);
       line-height: 1.5;
     }
-
-    /* ========== LAYOUT ========== */
-    .app {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: var(--gap-lg);
-    }
-
-    .container {
-      width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
-      padding: var(--gap-lg);
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-lg);
-    }
-
-    /* ========== TYPOGRAPHY ========== */
-    h1 {
-      font-size: 1.75rem;
-      font-weight: 600;
-      margin: 0 0 var(--gap-sm);
-      color: var(--primary);
-    }
-
-    h2 {
-      font-size: 1.125rem;
-      font-weight: 600;
-      margin: 0 0 var(--gap-sm);
-      color: var(--text);
-    }
-
-    h3 {
-      font-size: 1rem;
-      font-weight: 500;
-      margin: 0 0 var(--gap-sm);
-      color: var(--text);
-    }
-
-    .p {
-      margin: 0;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.8125rem;
-    }
-
-    .label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: var(--gap-xs);
-      display: block;
-    }
-
-    .display-6 {
-      font-size: 1.25rem;
-      font-weight: 500;
-    }
-
-    .display-7 {
-      font-size: 1rem;
-    }
-
-    /* ========== COMPONENTS ========== */
-
-    /* Button */
-    .btn {
-      display: inline-block;
-      padding: var(--gap-sm) var(--gap-md);
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: var(--radius);
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: var(--transition-fast);
-    }
-
-    .btn:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid var(--primary-light);
-      outline-offset: 2px;
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Card */
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      padding: var(--gap-md);
-      margin-bottom: var(--gap-md);
-      box-shadow: var(--shadow-sm);
-      transition: var(--transition-fast);
-    }
-
-    .card:hover {
-      box-shadow: var(--shadow-md);
-      border-color: var(--primary-light);
-      transform: translateY(-1px);
-    }
-
-    .card-header {
+    .app-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: var(--gap-sm);
-      padding-bottom: var(--gap-sm);
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .card-title {
-      font-weight: 500;
-      color: var(--text);
-      font-size: 0.875rem;
-    }
-
-    .card-subtitle {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    /* Input */
-    .input {
-      width: 100%;
-      padding: var(--gap-sm);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius);
-      font-size: 1rem;
-      font-family: inherit;
+      gap: var(--gap-md);
+      padding: var(--gap-md) var(--gap-lg);
       background: var(--card);
-      transition: var(--transition-fast);
-    }
-
-    .input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
-    }
-
-    .input::placeholder {
-      color: var(--muted);
-    }
-
-    /* Select */
-    .select {
-      width: 100%;
-      padding: var(--gap-sm);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius);
-      font-size: 1rem;
-      font-family: inherit;
-      background: var(--card);
-      cursor: pointer;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right calc(var(--gap-sm) * 0.6) center;
-    }
-
-    .select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
-    }
-
-    /* ========== HOME PAGE ========== */
-    .home {
-      text-align: center;
-    }
-
-    .home-description {
-      color: var(--muted);
-      margin: var(--gap-md) 0;
-      line-height: 1.5;
-    }
-
-    .home-features {
-      list-style: none;
-      padding: 0;
-      margin: var(--gap-md) 0 0;
-      text-align: left;
-      max-width: 420px;
-    }
-
-    .home-features li {
-      padding: var(--gap-sm) 0;
-      border-bottom: 1px solid var(--background-subtle);
-      margin-bottom: var(--gap-sm);
-    }
-
-    .home-features li:last-child {
-      border-bottom: none;
-    }
-
-    /* ========== SIGNED-IN PAGE ========== */
-
-    /* Patient identity section */
-    .patient-identity {
-      text-align: center;
-      margin-bottom: var(--gap-lg);
-    }
-
-    .patient-name {
-      font-size: 1.5rem;
-      font-weight: 500;
-      margin-bottom: var(--gap-sm);
-    }
-
-    .patient-details {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--gap-sm);
-      margin-top: var(--gap-sm);
-    }
-
-    .patient-detail {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--gap-xs);
-    }
-
-    .patient-detail .value {
-      font-weight: 500;
-    }
-
-    .patient-detail .label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    /* Observations grid */
-    .observations {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: var(--gap-sm);
-      width: 100%;
-    }
-
-    @media (min-width: 576px) {
-      .observations {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (min-width: 768px) {
-      .observations {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    /* Observation card */
-    .obs-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: var(--gap-md);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: var(--transition-fast);
-    }
-
-    .obs-card:hover {
-      border-color: var(--primary-light);
-      transform: translateY(-1px);
+      border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-
-    .obs-icon {
-      width: 36px;
-      height: 36px;
-      margin: var(--gap-sm) auto 0.5rem auto;
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-    }
-
-    .obs-value {
-      font-size: 1.125rem;
-      font-weight: 500;
-      margin-bottom: var(--gap-xs);
-    }
-
-    .obs-unit {
-      color: var(--muted);
-      font-size: 0.75rem;
-      margin-bottom: var(--gap-sm);
-      display: block;
-    }
-
-    .obs-label {
-      color: var(--muted);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-top: var(--gap-xs);
-    }
-
-    /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: var(--gap-lg) 1rem;
-      color: var(--muted);
-    }
-
-    /* Error state */
-    .error-state {
-      background: #fee2e2;
-      border: 1px solid var(--error);
-      color: var(--error);
-      border-radius: var(--radius);
-      padding: var(--gap-md);
-      margin: var(--gap-md) 0;
-      text-align: center;
-    }
-
-    /* Sign out link */
-    .signout {
-      margin-top: var(--gap-lg);
-      text-align: center;
-    }
-
-    .signout a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.875rem;
-      transition: var(--transition-fast);
-    }
-
-    .signout a:hover {
-      text-decoration: underline;
-    }
-
-    /* ===== Allergy Card ===== */
-    .allergy-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      padding: var(--gap-md);
-      margin-bottom: var(--gap-md);
-      box-shadow: var(--shadow-sm);
-      transition: var(--transition-fast);
-    }
-
-    .allergy-card:hover {
-      box-shadow: var(--shadow-md);
-      border-color: var(--primary-light);
-    }
-
-    /* ===== Medication Card ===== */
-    .medication-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      padding: var(--gap-md);
-      margin-bottom: var(--gap-md);
-      box-shadow: var(--shadow-sm);
-      transition: var(--transition-fast);
-    }
-
-    .medication-card:hover {
-      box-shadow: var(--shadow-md);
-      border-color: var(--primary-light);
+    .nav-brand { font-weight: 600; color: var(--primary); font-size: 1rem; }
+    .nav-patient { color: var(--muted); font-size: 0.875rem; flex: 1; text-align: center; }
+    .btn-ghost { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--background-subtle); transform: none; box-shadow: none; }
+    .btn-sm { padding: var(--gap-xs) var(--gap-sm); font-size: 0.8125rem; }
+    .app { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--gap-lg); }
+    .container { width: 100%; max-width: 860px; margin: 0 auto; padding: var(--gap-lg); background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+    h1 { font-size: 1.75rem; font-weight: 600; margin: 0 0 var(--gap-sm); color: var(--primary); }
+    h2 { font-size: 1.125rem; font-weight: 600; margin: 0 0 var(--gap-sm); color: var(--text); }
+    h3 { font-size: 1rem; font-weight: 500; margin: 0 0 var(--gap-sm); color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.8125rem; }
+    .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: var(--gap-xs); display: block; }
+    .btn { display: inline-block; padding: var(--gap-sm) var(--gap-md); background: var(--primary); color: white; border: none; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: var(--transition-fast); }
+    .btn:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: var(--gap-md); margin-bottom: var(--gap-md); box-shadow: var(--shadow-sm); transition: var(--transition-fast); }
+    .card:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); transform: translateY(-1px); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--gap-sm); padding-bottom: var(--gap-sm); border-bottom: 1px solid var(--border-soft); }
+    .card-title { font-weight: 500; color: var(--text); font-size: 0.875rem; }
+    .card-subtitle { font-size: 0.75rem; color: var(--muted); }
+    .input { width: 100%; padding: var(--gap-sm); border: 1px solid var(--border-soft); border-radius: var(--radius); font-size: 1rem; font-family: inherit; background: var(--card); transition: var(--transition-fast); }
+    .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+    .input::placeholder { color: var(--muted); }
+    .select { width: 100%; padding: var(--gap-sm); border: 1px solid var(--border-soft); border-radius: var(--radius); font-size: 1rem; font-family: inherit; background: var(--card); cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right calc(var(--gap-sm) * 0.6) center; }
+    .select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+    .home { text-align: center; }
+    .home-description { color: var(--muted); margin: var(--gap-md) 0; line-height: 1.5; }
+    .home-features { list-style: none; padding: 0; margin: var(--gap-md) auto 0; text-align: left; max-width: 420px; }
+    .home-features li { padding: var(--gap-sm) 0; border-bottom: 1px solid var(--background-subtle); margin-bottom: var(--gap-sm); }
+    .home-features li:last-child { border-bottom: none; }
+    .patient-identity { text-align: center; margin-bottom: var(--gap-lg); }
+    .patient-name { font-size: 1.5rem; font-weight: 500; margin-bottom: var(--gap-sm); }
+    .patient-details { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--gap-md); margin-top: var(--gap-sm); }
+    .patient-detail { display: flex; flex-direction: column; align-items: center; gap: var(--gap-xs); }
+    .patient-detail .value { font-weight: 500; }
+    .patient-detail .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .observations { display: grid; grid-template-columns: 1fr; gap: var(--gap-sm); width: 100%; }
+    @media (min-width: 576px) { .observations { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 768px) { .observations { grid-template-columns: repeat(3, 1fr); } }
+    .obs-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap-md); display: flex; flex-direction: column; align-items: center; transition: var(--transition-fast); }
+    .obs-card:hover { border-color: var(--primary-light); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .obs-icon { width: 36px; height: 36px; margin: var(--gap-sm) auto 0.5rem auto; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; background: var(--border-soft); color: var(--muted); }
+    .obs-value { font-size: 1.125rem; font-weight: 500; margin-bottom: var(--gap-xs); }
+    .obs-unit { color: var(--muted); font-size: 0.75rem; margin-bottom: var(--gap-sm); display: block; }
+    .obs-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: var(--gap-xs); }
+    .obs-sub { font-size: 0.8125rem; color: var(--muted); margin-top: var(--gap-sm); }
+    .empty-state { text-align: center; padding: var(--gap-lg) 1rem; color: var(--muted); }
+    .error-state { background: #fee2e2; border: 1px solid var(--error); color: var(--error); border-radius: var(--radius); padding: var(--gap-md); margin: var(--gap-md) 0; text-align: center; }
+    .list { display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm); padding-top: var(--gap-sm); margin-top: var(--gap-sm); border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--muted); }
+    .list-row:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+    .list-row .status { font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 999px; background: var(--background-subtle); color: var(--muted); font-weight: 500; }
+    .list-row .status.status-active { background: #dbeafe; color: var(--primary); }
+    .list-row .status.status-completed { background: #dcfce7; color: var(--success); }
+    .list-row .status.status-resolved { background: #dcfce7; color: var(--success); }
+    .list-row .status.status-inactive,
+    .list-row .status.status-stopped,
+    .list-row .status.status-cancelled { background: #fee2e2; color: var(--error); }
+    .list-row .status.status-on-hold { background: #fef3c7; color: var(--warning); }
+    .allergy-card, .medication-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: var(--gap-md); margin-bottom: var(--gap-md); box-shadow: var(--shadow-sm); transition: var(--transition-fast); }
+    .allergy-card:hover, .medication-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+    .row { display: flex; }
+    .text-muted { color: var(--muted); }
+    .mt-sm { margin-top: var(--gap-sm); }
+    .hidden { display: none !important; }
+    @media (max-width: 576px) {
+      .app-nav { flex-wrap: wrap; }
+      .nav-patient { order: 3; flex-basis: 100%; text-align: left; }
     }
   </style>
 </head>
-
 <body>
+  <header class="app-nav" id="app-nav" hidden>
+    <div class="nav-brand">Allergy &amp; Med Viewer</div>
+    <div class="nav-patient" id="nav-patient">Loading…</div>
+    <button class="btn btn-ghost btn-sm" id="signout-btn" type="button">Sign out</button>
+  </header>
+
   <div class="app">
     <div class="container">
-
-      <!-- ========== SIGNED-OUT: HOME PAGE ========== -->
-      <div id="home" style="display:block;">
+      <section id="home" class="home">
         <h1>Patient Allergy &amp; Medication Viewer</h1>
-
         <p class="home-description">
           A browser-based SMART on FHIR app that displays a patient's demographics,
-          observations, and more after SMART authentication.
+          allergies, medications, and observations after SMART authentication.
         </p>
-
         <ul class="home-features">
-          <li><strong>Patient Demographics</strong> – Name, DOB, gender</li>
+          <li><strong>Patient Demographics</strong> – Name, DOB, gender, age</li>
           <li><strong>Allergy Intolerances</strong> – Substance and clinical status</li>
           <li><strong>Medication Requests</strong> – Medication names and status</li>
           <li><strong>Observation Results</strong> – Height, Blood pressure, HDL, LDL</li>
         </ul>
-
-        <button class="btn" onclick="window.location.href='launch.html'">
+        <button class="btn" type="button" onclick="window.location.href='launch.html'">
           Sign in with SMART
         </button>
-      </div>
+      </section>
 
-      <!-- ========== SIGNED-IN: PATIENT RECORD PAGE ========== -->
-      <div id="patient" style="display:none;">
-        <!-- Patient Identity -->
+      <section id="patient" class="patient-view" hidden>
         <div class="patient-identity">
           <h2 class="patient-name" id="patientName">Loading patient…</h2>
           <div class="patient-details">
             <div class="patient-detail">
-              <span class="value" id="patientGender">—</span>
               <span class="label">Gender</span>
+              <span class="value" id="patientGender">—</span>
             </div>
             <div class="patient-detail">
-              <span class="value" id="patientDOB">—</span>
               <span class="label">DOB</span>
+              <span class="value" id="patientDOB">—</span>
             </div>
             <div class="patient-detail">
-              <span class="value" id="patientAge">—</span>
               <span class="label">Age</span>
+              <span class="value" id="patientAge">—</span>
             </div>
             <div class="patient-detail">
-              <span class="value" id="patientHeight">—</span>
               <span class="label">Height</span>
+              <span class="value" id="patientHeight">—</span>
             </div>
           </div>
-          <!-- Sign out button -->
-          <button class="btn" onclick="sessionStorage.clear(); location.href='launch.html'">
-            Sign out & re-select patient
-          </button>
         </div>
 
-        <!-- Allergies Section -->
         <div class="card allergy-card" id="allergy-card">
           <div class="card-header">
             <span class="card-title">Allergies</span>
           </div>
-          <div id="allergy-list" class="allergy-list">
-            <p class="muted" style="font-size:0.8125rem; line-height:1.5;">Loading allergies...</p>
+          <div id="allergy-list" class="list">
+            <p class="muted">Loading allergies...</p>
           </div>
         </div>
 
-        <!-- Medications Section -->
         <div class="card medication-card" id="medication-card">
           <div class="card-header">
             <span class="card-title">Medications</span>
           </div>
-          <div id="medication-list" class="medication-list">
-            <p class="muted" style="font-size:0.8125rem; line-height:1.5;">Loading medications...</p>
+          <div id="medication-list" class="list">
+            <p class="muted">Loading medications...</p>
           </div>
         </div>
 
-        <!-- Observations Grid -->
         <div class="observations" id="observations">
-          <!-- Height Card -->
           <div class="obs-card" id="obs-height">
-            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
-              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="obs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M17 2h1a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-5.5m-.5 4h5a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-5.5m0-8h5a2 2 0 0 0 2-2V5.5M5 12.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2.052M15.5 2a1 1 0 0 1 .71-.319l1.64 2.5a1 1 0 0 1-.212.716l-1.5 4.25a1 1 0 0 1-1.013.283H6.95a1 1 0 0 1-.987-.717l-1.45-4.25a1 1 0 0 1-.212-.716l1.64-2.5a1 1 0 0 1 .71.319z"></path>
               </svg>
-            </svg>
+            </div>
             <div class="obs-value" id="obs-height-value">—</div>
             <div class="obs-unit" id="obs-height-unit">—</div>
             <div class="obs-label">Height</div>
           </div>
 
-          <!-- Blood Pressure Card -->
           <div class="obs-card" id="obs-bp">
-            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
-              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="obs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="1" y="3" width="15" height="7" rx="2" ry="2"></rect>
                 <path d="M16 12l-4 4l-4-4"></path>
               </svg>
-            </svg>
+            </div>
             <div class="obs-value" id="obs-bp-systolic">—</div>
             <div class="obs-unit" id="obs-bp-unit">mmHg</div>
-            <div class="obs-label" style="margin-bottom: var(--gap-xs);">Blood pressure</div>
-            <div class="row" style="display:flex; justify-content:space-between; width:100%; margin-top: var(--gap-sm);">
-              <span><strong>Systolic</strong></span>
-              <span><strong>Diastolic</strong></span>
-            </div>
-            <div class="row" style="display:flex; justify-content:space-between; font-size:0.8125rem; color:var(--muted);">
-              <span id="obs-bp-diastolic">—</span>
-              <span>—</span>
-            </div>
-            <div class="obs-label" style="margin-top: var(--gap-xs); font-size:0.75rem;">Date: <span id="obs-bp-date">—</span></div>
+            <div class="obs-label">Blood pressure</div>
+            <div class="obs-sub">Diastolic: <strong id="obs-bp-diastolic">—</strong> mmHg</div>
+            <div class="obs-label mt-sm">Date: <span id="obs-bp-date">—</span></div>
           </div>
 
-          <!-- HDL Card -->
           <div class="obs-card" id="obs-hdl">
-            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
-              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="obs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M16 12s-.5 1-1.3 1.2L6 20l-4-6-4 6L6 2"></path>
               </svg>
-            </svg>
+            </div>
             <div class="obs-value" id="obs-hdl-value">—</div>
             <div class="obs-unit" id="obs-hdl-unit">mg/dL</div>
             <div class="obs-label">HDL</div>
           </div>
 
-          <!-- LDL Card -->
           <div class="obs-card" id="obs-ldl">
-            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
-              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="obs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a2 2 0 0 1-2 2H8l-4-8 4-8h13a2 2 0 0 1 2 2z"></path>
               </svg>
-            </svg>
+            </div>
             <div class="obs-value" id="obs-ldl-value">—</div>
             <div class="obs-unit" id="obs-ldl-unit">mg/dL</div>
             <div class="obs-label">LDL</div>
           </div>
         </div>
 
-        <!-- Empty state -->
         <div class="empty-state" id="empty-state" hidden>
           No observation data found for the requested codes.
         </div>
 
-        <!-- Error state -->
         <div class="error-state" id="error-state" hidden></div>
-
-        <!-- Sign out -->
-        <div class="signout">
-          <a href="#" onclick="sessionStorage.clear(); location.href='launch.html'">Sign out & re-select patient</a>
-        </div>
-      </div>
-
-      <!-- ========== SIGNED-OUT: HOME PAGE (fallback) ========== -->
-      <div id="home-fallback" style="display:none;">
-        <div class="home">
-          <h1>Patient Allergy &amp; Medication Viewer</h1>
-          <p class="home-description">
-            A browser-based SMART on FHIR app that displays a patient's demographics,
-            observations, and more after SMART authentication.
-          </p>
-          <ul class="home-features">
-            <li><strong>Patient Demographics</strong> – Name, DOB, gender</li>
-            <li><strong>Allergy Intolerances</strong> – Substance and clinical status</li>
-            <li><strong>Medication Requests</strong> – Medication names and status</li>
-            <li><strong>Observation Results</strong> – Height, Blood pressure, HDL, LDL</li>
-          </ul>
-          <button class="btn" onclick="window.location.href='launch.html'">
-            Sign in with SMART
-          </button>
-        </div>
-      </div>
-
+      </section>
     </div>
   </div>
 
   <script>
-    // ============================================================
-    // Main entry: check SMART authentication status
-    // ============================================================
+    const homeEl = document.getElementById('home');
+    const patientEl = document.getElementById('patient');
+    const navEl = document.getElementById('app-nav');
+    const navPatientEl = document.getElementById('nav-patient');
+
+    function showSignedOut() {
+      homeEl.hidden = false;
+      homeEl.style.display = '';
+      patientEl.hidden = true;
+      patientEl.style.display = 'none';
+      navEl.hidden = true;
+    }
+    function showSignedIn() {
+      homeEl.hidden = true;
+      homeEl.style.display = 'none';
+      patientEl.hidden = false;
+      patientEl.style.display = '';
+      navEl.hidden = false;
+    }
+
+    let clientRef = null;
+
+    function signOut() {
+      try {
+        if (clientRef && typeof clientRef.logout === 'function') clientRef.logout();
+      } catch (e) { /* ignore */ }
+      try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+      try { localStorage.clear(); } catch (e) { /* ignore */ }
+      clientRef = null;
+      showSignedOut();
+      window.location.reload();
+    }
+
+    document.getElementById('signout-btn').addEventListener('click', signOut);
+
     FHIR.oauth2.ready().then(async (client) => {
-      // We have a valid SMART session — show patient record, hide home
-      document.getElementById('home').style.display = 'none';
-      document.getElementById('patient').style.display = 'block';
-      document.getElementById('home-fallback').style.display = 'none';
+      clientRef = client;
+      showSignedIn();
 
       try {
-        // --- Load patient identity ---
         const patient = await client.patient.read();
-
-        // Name with defensive formatting
         const name = patient.name?.[0]
           ? `${patient.name[0].given?.join(" ") || ""} ${patient.name[0].family || ""}`.trim()
           : "Name unavailable";
 
         document.getElementById('patientName').textContent = name;
+        navPatientEl.textContent = name;
         document.getElementById('patientGender').textContent = patient.gender || "Not recorded";
         document.getElementById('patientDOB').textContent = patient.birthDate || "Not recorded";
 
-        // Calculate approximate age
         const ageEl = document.getElementById('patientAge');
         if (patient.birthDate) {
           const dob = patient.birthDate.split('-');
           const birthYear = parseInt(dob[0], 10);
-          const today = new Date();
-          ageEl.textContent = today.getFullYear() - birthYear + ' years';
+          ageEl.textContent = (new Date().getFullYear() - birthYear) + ' years';
         } else {
           ageEl.textContent = 'Not recorded';
         }
 
-        // --- Load allergies ---
         await loadAllergies(client);
-
-        // --- Load medications ---
         await loadMedications(client);
-
-        // --- Load observations ---
         await loadObservations(client);
+
+        const hVal = document.getElementById('obs-height-value').textContent;
+        if (hVal && hVal !== '—') {
+          const hUnit = document.getElementById('obs-height-unit').textContent;
+          document.getElementById('patientHeight').textContent = `${hVal} ${hUnit}`.trim();
+        } else {
+          document.getElementById('patientHeight').textContent = 'Not recorded';
+        }
       } catch (err) {
         showError("Could not load patient data: " + (err.message || String(err)));
-        document.getElementById('home').style.display = 'block';
-        document.getElementById('patient').style.display = 'none';
+        showSignedOut();
       }
     }).catch(() => {
-      // No active SMART session — show home page
-      document.getElementById('home').style.display = 'block';
-      document.getElementById('patient').style.display = 'none';
-      document.getElementById('home-fallback').style.display = 'none';
+      showSignedOut();
     });
 
-    // ============================================================
-    // Load observations for the four required LOINC codes
-    // ============================================================
     async function loadObservations(client) {
-      const patientId = client.patient.id;
-
       try {
-        // Height (LOINC 8302-2)
         await loadObservationByCode(client, "8302-2", "height");
-
-        // Blood pressure: try panel 85354-9 first, then separate systolic/diastolic
         await loadBloodPressure(client);
-
-        // HDL (LOINC 2085-9)
         await loadObservationByCode(client, "2085-9", "hdl");
-
-        // LDL (LOINC 13457-7)
         await loadObservationByCode(client, "13457-7", "ldl");
 
-        // Show/hide empty state
         const obsCards = document.querySelectorAll('#observations .obs-card');
         const anyVisible = Array.from(obsCards).some(c => c.style.display !== 'none');
         document.getElementById('empty-state').style.display = anyVisible ? 'none' : 'block';
@@ -703,123 +348,31 @@
       }
     }
 
-    // ------------------------------------------------------------
-    // Load a single observation by LOINC code
-    // ------------------------------------------------------------
     async function loadObservationByCode(client, code, type) {
       const url = `Observation?patient=${client.patient.id}&code=${code}&_sort=-_lastUpdated&_count=1`;
       const bundle = await client.request(url);
       const entries = bundle.entry || [];
       if (entries.length === 0) {
-        // Hide this specific card if no data
-        const cardMap = {
-          'height': 'obs-height',
-          'hdl': 'obs-hdl',
-          'ldl': 'obs-ldl'
-        };
+        const cardMap = { 'height': 'obs-height', 'hdl': 'obs-hdl', 'ldl': 'obs-ldl' };
         const cardId = cardMap[type];
         if (cardId) document.getElementById(cardId).style.display = 'none';
         return;
       }
 
       const obs = entries[0].resource;
-      const cardMap = {
-        'height': 'obs-height',
-        'hdl': 'obs-hdl',
-        'ldl': 'obs-ldl',
-        'bp': 'obs-bp'
-      };
-
+      const cardMap = { 'height': 'obs-height', 'hdl': 'obs-hdl', 'ldl': 'obs-ldl', 'bp': 'obs-bp' };
       const card = document.getElementById(cardMap[type]);
       if (!card) return;
 
-      // Value + unit
       const valueEl = card.querySelector('.obs-value');
       const unitEl = card.querySelector('.obs-unit');
 
-      if (type === 'height' && obs.valueQuantity) {
-        valueEl.textContent = obs.valueQuantity.value;
-        unitEl.textContent = obs.valueQuantity.unit;
-      } else if (type === 'hdl' && obs.valueQuantity) {
-        valueEl.textContent = obs.valueQuantity.value;
-        unitEl.textContent = obs.valueQuantity.unit;
-      } else if (type === 'ldl' && obs.valueQuantity) {
-        valueEl.textContent = obs.valueQuantity.value;
-        unitEl.textContent = obs.valueQuantity.unit;
-      } else if (type === 'bp') {
-        // Blood pressure: try panel components first
-        if (obs.component && obs.component.length > 0) {
-          const systolicComp = obs.component.find(c =>
-            c.code && c.code.coding && c.code.coding.some(cn => cn.code === "8480-6")
-          );
-          const diastolicComp = obs.component.find(c =>
-            c.code && c.code.coding && c.code.coding.some(cn => cn.code === "8462-4")
-          );
-
-          if (systolicComp && systolicComp.valueQuantity) {
-            card.querySelector('#obs-bp-systolic').textContent =
-              systolicComp.valueQuantity.value;
-          }
-          if (diastolicComp && diastolicComp.valueQuantity) {
-            card.querySelector('#obs-bp-diastolic').textContent =
-              diastolicComp.valueQuantity.value;
-          }
-        }
-
-        // Fall back to separate observations
-        if (!card.querySelector('#obs-bp-systolic').textContent) {
-          const systolicObs = await fetchObservation(client, "8480-6");
-          const diastolicObs = await fetchObservation(client, "8462-4");
-
-          if (systolicObs && systolicObs.valueQuantity) {
-            card.querySelector('#obs-bp-systolic').textContent =
-              systolicObs.valueQuantity.value;
-          }
-          if (diastolicObs && diastolicObs.valueQuantity) {
-            card.querySelector('#obs-bp-diastolic').textContent =
-              diastolicObs.valueQuantity.value;
-          }
-        }
-
-        // Date
-        const dateEl = card.querySelector('#obs-bp-date');
-        if (obs.effectiveDateTime) {
-          dateEl.textContent = new Date(obs.effectiveDateTime).toLocaleDateString();
-        } else {
-          dateEl.textContent = 'Not recorded';
-        }
-
-        // Show the BP card
-        card.style.display = 'block';
-        return;
-      }
-
-      // Generic: show value + unit + date
-      if (valueEl) valueEl.textContent = obs.valueQuantity
-        ? obs.valueQuantity.value
-        : 'Not recorded';
-
-      if (unitEl) unitEl.textContent = obs.valueQuantity ? obs.valueQuantity.unit : '';
-
-      // Date
-      const dateEl = card.querySelector('.obs-label');
-      if (dateEl) {
-        const dateMatch = obs.effectiveDateTime ||
-          obs.issued ||
-          obs.dateTime;
-        if (dateMatch) {
-          dateEl.textContent = 'Date: ' + new Date(dateMatch).toLocaleDateString();
-        } else {
-          dateEl.textContent = 'Date: Not recorded';
-        }
-      }
+      if (valueEl) valueEl.textContent = obs.valueQuantity ? obs.valueQuantity.value : 'Not recorded';
+      if (unitEl) unitEl.textContent = obs.valueQuantity ? (obs.valueQuantity.unit || '') : '';
 
       card.style.display = 'block';
     }
 
-    // ------------------------------------------------------------
-    // Fetch a single observation (helper for BP fallback)
-    // ------------------------------------------------------------
     async function fetchObservation(client, code) {
       const url = `Observation?patient=${client.patient.id}&code=${code}&_sort=-_lastUpdated&_count=1`;
       const bundle = await client.request(url);
@@ -828,134 +381,107 @@
       return entries[0].resource;
     }
 
-    // ------------------------------------------------------------
-    // Load blood pressure (panel or separate)
-    // ------------------------------------------------------------
     async function loadBloodPressure(client) {
       const bpCard = document.getElementById('obs-bp');
 
-      // Try panel code 85354-9 first
       const bpUrl = `Observation?patient=${client.patient.id}&code=85354-9&_sort=-_lastUpdated&_count=1`;
       const bpBundle = await client.request(bpUrl);
       const bpEntries = bpBundle.entry || [];
 
       if (bpEntries.length > 0 && bpEntries[0].resource.component && bpEntries[0].resource.component.length > 0) {
-        // Panel with components
-        const systolicComp = bpEntries[0].resource.component.find(c =>
-          c.code && c.code.coding && c.code.coding.some(cn => cn.code === "8480-6")
-        );
-        const diastolicComp = bpEntries[0].resource.component.find(c =>
-          c.code && c.code.coding && c.code.coding.some(cn => cn.code === "8462-4")
-        );
+        const obs = bpEntries[0].resource;
+        const systolicComp = obs.component.find(c => c.code && c.code.coding && c.code.coding.some(cn => cn.code === "8480-6"));
+        const diastolicComp = obs.component.find(c => c.code && c.code.coding && c.code.coding.some(cn => cn.code === "8462-4"));
 
         if (systolicComp && systolicComp.valueQuantity) {
-          document.getElementById('obs-bp-systolic').textContent =
-            systolicComp.valueQuantity.value;
+          document.getElementById('obs-bp-systolic').textContent = systolicComp.valueQuantity.value;
         }
         if (diastolicComp && diastolicComp.valueQuantity) {
-          document.getElementById('obs-bp-diastolic').textContent =
-            diastolicComp.valueQuantity.value;
+          document.getElementById('obs-bp-diastolic').textContent = diastolicComp.valueQuantity.value;
+        }
+        const dateEl = document.getElementById('obs-bp-date');
+        if (obs.effectiveDateTime) {
+          dateEl.textContent = new Date(obs.effectiveDateTime).toLocaleDateString();
+        } else {
+          dateEl.textContent = 'Not recorded';
         }
         bpCard.style.display = 'block';
         return;
       }
 
-      // Fall back to separate systolic/diastolic observations
       const systolicObs = await fetchObservation(client, "8480-6");
       const diastolicObs = await fetchObservation(client, "8462-4");
 
-      if (systolicObs && diastolicObs) {
-        document.getElementById('obs-bp-systolic').textContent =
-          systolicObs.valueQuantity.value;
-        document.getElementById('obs-bp-diastolic').textContent =
-          diastolicObs.valueQuantity.value;
+      if (systolicObs || diastolicObs) {
+        if (systolicObs && systolicObs.valueQuantity) {
+          document.getElementById('obs-bp-systolic').textContent = systolicObs.valueQuantity.value;
+        }
+        if (diastolicObs && diastolicObs.valueQuantity) {
+          document.getElementById('obs-bp-diastolic').textContent = diastolicObs.valueQuantity.value;
+        }
+        const dateObs = systolicObs || diastolicObs;
+        const dateEl = document.getElementById('obs-bp-date');
+        const dateMatch = dateObs.effectiveDateTime || dateObs.issued || dateObs.dateTime;
+        if (dateMatch) dateEl.textContent = new Date(dateMatch).toLocaleDateString();
+        else dateEl.textContent = 'Not recorded';
         bpCard.style.display = 'block';
       }
     }
 
-    // ============================================================
-    // Load allergies from FHIR server
-    // ============================================================
     async function loadAllergies(client) {
-      const allergyListEl = document.getElementById('allergy-list');
-      if (!allergyListEl) return;
-
+      const el = document.getElementById('allergy-list');
+      if (!el) return;
       try {
         const bundle = await client.request(`AllergyIntolerance?patient=${client.patient.id}&_sort=-_lastUpdated&_count=20`);
         const entries = bundle.entry || [];
-
         if (entries.length === 0) {
-          allergyListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">No allergies recorded</p>';
+          el.innerHTML = '<p class="muted">No allergies recorded</p>';
           return;
         }
-
-        let html = '';
-        entries.forEach((entry, index) => {
+        el.innerHTML = entries.map(entry => {
           const allergy = entry.resource;
           const substance = allergy.code && allergy.code.coding && allergy.code.coding.length > 0
-            ? allergy.code.coding[0].display || allergy.code.text
-            : allergy.text || 'Unknown';
+            ? (allergy.code.coding[0].display || allergy.code.text)
+            : (allergy.text || 'Unknown');
           const status = allergy.clinicalStatus && allergy.clinicalStatus.text
             ? allergy.clinicalStatus.text
             : 'Unknown';
-
-          html += `
-            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
-              <span style="color:var(--muted); font-size:0.875rem;">${substance}</span>
-              <span style="color:var(--muted); font-size:0.875rem;">${status}</span>
-            </div>`;
-        });
-
-        allergyListEl.innerHTML = html;
+          const statusCls = 'status-' + String(status).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          return `<div class="list-row"><span>${substance}</span><span class="status ${statusCls}">${status}</span></div>`;
+        }).join('');
       } catch (err) {
-        allergyListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">Could not load allergies</p>';
+        el.innerHTML = '<p class="muted">Could not load allergies</p>';
         console.error(err);
       }
     }
 
-    // ============================================================
-    // Load medications from FHIR server
-    // ============================================================
     async function loadMedications(client) {
-      const medicationListEl = document.getElementById('medication-list');
-      if (!medicationListEl) return;
-
+      const el = document.getElementById('medication-list');
+      if (!el) return;
       try {
         const bundle = await client.request(`MedicationRequest?patient=${client.patient.id}&_sort=-_lastUpdated&_count=20`);
         const entries = bundle.entry || [];
-
         if (entries.length === 0) {
-          medicationListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">No medication orders found</p>';
+          el.innerHTML = '<p class="muted">No medication orders found</p>';
           return;
         }
-
-        let html = '';
-        entries.forEach((entry, index) => {
+        el.innerHTML = entries.map(entry => {
           const med = entry.resource;
           const name = med.medicationCodeableConcept && med.medicationCodeableConcept.text
             ? med.medicationCodeableConcept.text
-            : med.medicationReference && med.medicationReference.display
-              ? med.medicationReference.display
-              : 'Unknown medication';
+            : (med.medicationReference && med.medicationReference.display
+                ? med.medicationReference.display
+                : 'Unknown medication');
           const status = med.status || 'Unknown';
-
-          html += `
-            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
-              <span style="color:var(--muted); font-size:0.875rem;">${name}</span>
-              <span style="color:var(--muted); font-size:0.875rem;">${status}</span>
-            </div>`;
-        });
-
-        medicationListEl.innerHTML = html;
+          const statusCls = 'status-' + String(status).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          return `<div class="list-row"><span>${name}</span><span class="status ${statusCls}">${status}</span></div>`;
+        }).join('');
       } catch (err) {
-        medicationListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">Could not load medications</p>';
+        el.innerHTML = '<p class="muted">Could not load medications</p>';
         console.error(err);
       }
     }
 
-    // ============================================================
-    // Show error message
-    // ============================================================
     function showError(message) {
       const errorEl = document.getElementById('error-state');
       if (errorEl) {
