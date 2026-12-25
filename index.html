@@ -720,11 +720,11 @@
 
           if (systolicComp && systolicComp.valueQuantity) {
             card.querySelector('#obs-bp-systolic').textContent =
-              systolicComp.valueQuantity.value + ' ' + systolicComp.valueQuantity.unit;
+              systolicComp.valueQuantity.value;
           }
           if (diastolicComp && diastolicComp.valueQuantity) {
             card.querySelector('#obs-bp-diastolic').textContent =
-              diastolicComp.valueQuantity.value + ' ' + diastolicComp.valueQuantity.unit;
+              diastolicComp.valueQuantity.value;
           }
         }
 
@@ -735,11 +735,11 @@
 
           if (systolicObs && systolicObs.valueQuantity) {
             card.querySelector('#obs-bp-systolic').textContent =
-              systolicObs.valueQuantity.value + ' ' + systolicObs.valueQuantity.unit;
+              systolicObs.valueQuantity.value;
           }
           if (diastolicObs && diastolicObs.valueQuantity) {
             card.querySelector('#obs-bp-diastolic').textContent =
-              diastolicObs.valueQuantity.value + ' ' + diastolicObs.valueQuantity.unit;
+              diastolicObs.valueQuantity.value;
           }
         }
 
