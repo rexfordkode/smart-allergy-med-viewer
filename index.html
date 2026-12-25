@@ -279,8 +279,8 @@
 
     .patient-details {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
       gap: var(--gap-sm);
       margin-top: var(--gap-sm);
     }
@@ -477,17 +477,22 @@
             <div class="patient-detail">
               <span class="value" id="patientGender">—</span>
               <span class="label">Gender</span>
-            </span>
-            <span class="separator">|</span>
-            <span class="value" id="patientDOB">—</span>
-            <span class="label">DOB</span>
-            <span class="separator">|</span>
-            <span class="value" id="patientAge">—</span>
-            <span class="label">Age</span>
-            <span class="separator">|</span>
-            <span class="value" id="patientHeight">—</span>
-            <span class="label">Height</span>
-            <span class="separator">|</span>
+            </div>
+            <div class="patient-detail">
+              <span class="value" id="patientDOB">—</span>
+              <span class="label">DOB</span>
+            </div>
+            <div class="patient-detail">
+              <span class="value" id="patientAge">—</span>
+              <span class="label">Age</span>
+            </div>
+            <div class="patient-detail">
+              <span class="value" id="patientHeight">—</span>
+              <span class="label">Height</span>
+            </div>
+          </div>
+          <div class="signout">
+            <a href="#" onclick="sessionStorage.clear(); location.href='launch.html'">Sign out & re-select patient</a>
           </div>
         </div>
 
@@ -587,7 +592,7 @@
 
         <!-- Sign out -->
         <div class="signout">
-          <a href="#" onclick="sessionStorage.clear(); location.href='/'">Sign out</a>
+          <a href="#" onclick="sessionStorage.clear(); location.href='launch.html'">Sign out & re-select patient</a>
         </div>
       </div>
 
