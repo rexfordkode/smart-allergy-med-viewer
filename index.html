@@ -159,6 +159,25 @@
       border-color: var(--primary-light);
     }
 
+    .allergy-card {
+      margin-bottom: 1.5rem;
+    }
+
+    .medication-card {
+      margin-bottom: 1.5rem;
+    }
+
+    .allergy-card:hover,
+    .medication-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+
     .card-header {
       display: flex;
       align-items: center;
@@ -440,6 +459,26 @@
           </div>
         </div>
 
+        <!-- Allergies Section -->
+        <div class="card allergy-card" id="allergy-card">
+          <div class="card-header">
+            <span class="card-title">Allergies</span>
+          </div>
+          <div id="allergy-list" class="allergy-list">
+            <p class="muted" style="font-size:0.875rem; line-height:1.4;">Loading allergies...</p>
+          </div>
+        </div>
+
+        <!-- Medications Section -->
+        <div class="card medication-card" id="medication-card">
+          <div class="card-header">
+            <span class="card-title">Medications</span>
+          </div>
+          <div id="medication-list" class="medication-list">
+            <p class="muted" style="font-size:0.875rem; line-height:1.4;">Loading medications...</p>
+          </div>
+        </div>
+
         <!-- Observations Grid -->
         <div class="observations" id="observations">
           <!-- Height Card -->
@@ -576,6 +615,12 @@
         } else {
           ageEl.textContent = 'Not recorded';
         }
+
+        // --- Load allergies ---
+        await loadAllergies(client);
+
+        // --- Load medications ---
+        await loadMedications(client);
 
         // --- Load observations ---
         await loadObservations(client);
@@ -787,6 +832,86 @@
         document.getElementById('obs-bp-diastolic').textContent =
           diastolicObs.valueQuantity.value + ' ' + diastolicObs.valueQuantity.unit;
         bpCard.style.display = 'block';
+      }
+    }
+
+    // ============================================================
+    // Load allergies from FHIR server
+    // ============================================================
+    async function loadAllergies(client) {
+      const allergyListEl = document.getElementById('allergy-list');
+      if (!allergyListEl) return;
+
+      try {
+        const bundle = await client.request(`AllergyIntolerance?patient=${client.patient.id}&_sort=-_lastUpdated&_count=20`);
+        const entries = bundle.entry || [];
+
+        if (entries.length === 0) {
+          allergyListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">No allergies recorded</p>';
+          return;
+        }
+
+        let html = '';
+        entries.forEach((entry, index) => {
+          const allergy = entry.resource;
+          const substance = allergy.code && allergy.code.coding && allergy.code.coding.length > 0
+            ? allergy.code.coding[0].display || allergy.code.text
+            : allergy.text || 'Unknown';
+          const status = allergy.clinicalStatus && allergy.clinicalStatus.text
+            ? allergy.clinicalStatus.text
+            : 'Unknown';
+
+          html += `
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
+              <span style="color:var(--muted); font-size:0.875rem;">${substance}</span>
+              <span style="color:var(--muted); font-size:0.875rem;">${status}</span>
+            </div>`;
+        });
+
+        allergyListEl.innerHTML = html;
+      } catch (err) {
+        allergyListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">Could not load allergies</p>';
+        console.error(err);
+      }
+    }
+
+    // ============================================================
+    // Load medications from FHIR server
+    // ============================================================
+    async function loadMedications(client) {
+      const medicationListEl = document.getElementById('medication-list');
+      if (!medicationListEl) return;
+
+      try {
+        const bundle = await client.request(`MedicationRequest?patient=${client.patient.id}&_sort=-_lastUpdated&_count=20`);
+        const entries = bundle.entry || [];
+
+        if (entries.length === 0) {
+          medicationListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">No medication orders found</p>';
+          return;
+        }
+
+        let html = '';
+        entries.forEach((entry, index) => {
+          const med = entry.resource;
+          const name = med.medicationCodeableConcept && med.medicationCodeableConcept.text
+            ? med.medicationCodeableConcept.text
+            : med.medicationReference && med.medicationReference.display
+              ? med.medicationReference.display
+              : 'Unknown medication';
+          const status = med.status || 'Unknown';
+
+          html += `
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
+              <span style="color:var(--muted); font-size:0.875rem;">${name}</span>
+              <span style="color:var(--muted); font-size:0.875rem;">${status}</span>
+            </div>`;
+        });
+
+        medicationListEl.innerHTML = html;
+      } catch (err) {
+        medicationListEl.innerHTML = '<p class="muted" style="font-size:0.875rem;">Could not load medications</p>';
+        console.error(err);
       }
     }
 
