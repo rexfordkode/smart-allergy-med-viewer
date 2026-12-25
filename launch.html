@@ -71,6 +71,8 @@
     <a class="back" href="index.html">← Back to home</a>
   </main>
   <script>
+    // Build the SMART sandbox launch options.
+    // The last two "1, 1" values enable the full patient selector with multiple patients.
     var launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
@@ -78,16 +80,19 @@
       1, 1, ""
     ];
 
+    // Encode the options into the sandbox issuer URL.
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
 
+    // Start the SMART authorization flow; redirects the browser to the sandbox.
     FHIR.oauth2.authorize({
       clientId: "my-allergy-med-viewer",
       scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Observation.read",
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {
+      // Show any startup error on the page.
       document.querySelector("h1").textContent = "Could not start sign-in";
       document.getElementById("error").textContent = error.message || String(error);
     });

@@ -68,7 +68,11 @@
     .muted { color: var(--muted); font-size: 0.8125rem; }
     .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: var(--gap-xs); display: block; }
     .btn { display: inline-block; padding: var(--gap-sm) var(--gap-md); background: var(--primary); color: white; border: none; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: var(--transition-fast); }
-    .btn:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
     .btn:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: var(--gap-md); margin-bottom: var(--gap-md); box-shadow: var(--shadow-sm); transition: var(--transition-fast); }
@@ -86,7 +90,15 @@
     .home-features { list-style: none; padding: 0; margin: var(--gap-md) auto 0; text-align: left; max-width: 420px; }
     .home-features li { padding: var(--gap-sm) 0; border-bottom: 1px solid var(--background-subtle); margin-bottom: var(--gap-sm); }
     .home-features li:last-child { border-bottom: none; }
-    .patient-identity { text-align: center; margin-bottom: var(--gap-lg); }
+.patient-identity {
+      text-align: center;
+      margin-bottom: var(--gap-lg);
+      position: sticky;
+      top: var(--gap-sm);
+      z-index: 10;
+      background: var(--card);
+      padding: var(--gap-sm) 0;
+    }
     .patient-name { font-size: 1.5rem; font-weight: 500; margin-bottom: var(--gap-sm); }
     .patient-details { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--gap-md); margin-top: var(--gap-sm); }
     .patient-detail { display: flex; flex-direction: column; align-items: center; gap: var(--gap-xs); }
@@ -94,9 +106,27 @@
     .patient-detail .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     .observations { display: grid; grid-template-columns: 1fr; gap: var(--gap-sm); width: 100%; }
     @media (min-width: 576px) { .observations { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 768px) { .observations { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 768px) {
+      .observations {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .observations {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .obs-icon {
+        width: 44px;
+        height: 44px;
+      }
+    }
     .obs-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap-md); display: flex; flex-direction: column; align-items: center; transition: var(--transition-fast); }
-    .obs-card:hover { border-color: var(--primary-light); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.obs-card:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
     .obs-icon { width: 36px; height: 36px; margin: var(--gap-sm) auto 0.5rem auto; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; background: var(--border-soft); color: var(--muted); }
     .obs-value { font-size: 1.125rem; font-weight: 500; margin-bottom: var(--gap-xs); }
     .obs-unit { color: var(--muted); font-size: 0.75rem; margin-bottom: var(--gap-sm); display: block; }
@@ -259,6 +289,7 @@
     const navEl = document.getElementById('app-nav');
     const navPatientEl = document.getElementById('nav-patient');
 
+    // Show the signed-out home view and hide patient/nav.
     function showSignedOut() {
       homeEl.hidden = false;
       homeEl.style.display = '';
@@ -266,6 +297,7 @@
       patientEl.style.display = 'none';
       navEl.hidden = true;
     }
+    // Show the signed-in patient view and top nav.
     function showSignedIn() {
       homeEl.hidden = true;
       homeEl.style.display = 'none';
@@ -276,6 +308,7 @@
 
     let clientRef = null;
 
+    // Clear the SMART session and return to the signed-out home.
     function signOut() {
       try {
         if (clientRef && typeof clientRef.logout === 'function') clientRef.logout();
@@ -332,6 +365,7 @@
       showSignedOut();
     });
 
+    // Load the four required observation types (height, BP, HDL, LDL).
     async function loadObservations(client) {
       try {
         await loadObservationByCode(client, "8302-2", "height");
@@ -348,6 +382,7 @@
       }
     }
 
+    // Fetch a single observation by LOINC code and render its card.
     async function loadObservationByCode(client, code, type) {
       const url = `Observation?patient=${client.patient.id}&code=${code}&_sort=-_lastUpdated&_count=1`;
       const bundle = await client.request(url);
@@ -373,6 +408,7 @@
       card.style.display = 'block';
     }
 
+    // Helper: fetch one observation resource by code (used for BP fallback).
     async function fetchObservation(client, code) {
       const url = `Observation?patient=${client.patient.id}&code=${code}&_sort=-_lastUpdated&_count=1`;
       const bundle = await client.request(url);
@@ -381,6 +417,7 @@
       return entries[0].resource;
     }
 
+    // Load blood pressure: try panel (85354-9) then separate systolic/diastolic.
     async function loadBloodPressure(client) {
       const bpCard = document.getElementById('obs-bp');
 
@@ -428,6 +465,7 @@
       }
     }
 
+    // Load the patient's allergy records from the FHIR server.
     async function loadAllergies(client) {
       const el = document.getElementById('allergy-list');
       if (!el) return;
@@ -455,6 +493,7 @@
       }
     }
 
+    // Load the patient's medication requests from the FHIR server.
     async function loadMedications(client) {
       const el = document.getElementById('medication-list');
       if (!el) return;
@@ -482,6 +521,7 @@
       }
     }
 
+    // Display an error message in the error state area.
     function showError(message) {
       const errorEl = document.getElementById('error-state');
       if (errorEl) {
