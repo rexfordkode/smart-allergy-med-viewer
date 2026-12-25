@@ -14,17 +14,24 @@
       --background: #f8fafc;
       --background-subtle: #e2e8f0;
       --card: #ffffff;
-      --border: #cbd5e1;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
       --text: #1e293b;
       --muted: #64748b;
       --success: #059669;
       --warning: #d97706;
       --error: #dc2626;
-      --radius: 16px;
+      --radius: 12px;
+      --radius-sm: 8px;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.05);
       --transition-fast: 150ms ease;
       --transition-normal: 250ms ease;
+      --gap-xs: 0.25rem;
+      --gap-sm: 0.5rem;
+      --gap-md: 1rem;
+      --gap-lg: 1.5rem;
     }
 
     /* ========== BASE STYLES ========== */
@@ -42,7 +49,7 @@
       margin: 0;
       padding: 0;
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.5;
     }
 
     /* ========== LAYOUT ========== */
@@ -52,38 +59,38 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
-      background: var(--background);
+      padding: var(--gap-lg);
     }
 
     .container {
       width: 100%;
-      max-width: 840px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 2rem;
+      padding: var(--gap-lg);
       background: var(--card);
-      border-radius: 0 var(--radius) var(--radius) 0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
     }
 
     /* ========== TYPOGRAPHY ========== */
     h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      margin: 0 0 1rem;
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin: 0 0 var(--gap-sm);
       color: var(--primary);
     }
 
     h2 {
-      font-size: 1.25rem;
+      font-size: 1.125rem;
       font-weight: 600;
-      margin: 0 0 0.75rem;
+      margin: 0 0 var(--gap-sm);
       color: var(--text);
     }
 
     h3 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 0 0 var(--gap-sm);
       color: var(--text);
     }
 
@@ -97,21 +104,21 @@
     }
 
     .label {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 0.125rem;
+      margin-bottom: var(--gap-xs);
       display: block;
     }
 
     .display-6 {
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: 1.25rem;
+      font-weight: 500;
     }
 
     .display-7 {
-      font-size: 1.25rem;
+      font-size: 1rem;
     }
 
     /* ========== COMPONENTS ========== */
@@ -119,27 +126,26 @@
     /* Button */
     .btn {
       display: inline-block;
-      padding: 0.875rem 1.75rem;
+      padding: var(--gap-sm) var(--gap-md);
       background: var(--primary);
       color: white;
       border: none;
       border-radius: var(--radius);
-      font-size: 1rem;
+      font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
       transition: var(--transition-fast);
-      white-space: nowrap;
     }
 
     .btn:hover {
       background: var(--primary-hover);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       box-shadow: var(--shadow-sm);
     }
 
     .btn:focus-visible {
       outline: 2px solid var(--primary-light);
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
 
     .btn:disabled {
@@ -152,8 +158,8 @@
       background: var(--card);
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
+      padding: var(--gap-md);
+      margin-bottom: var(--gap-md);
       box-shadow: var(--shadow-sm);
       transition: var(--transition-fast);
     }
@@ -161,51 +167,34 @@
     .card:hover {
       box-shadow: var(--shadow-md);
       border-color: var(--primary-light);
-    }
-
-    .allergy-card {
-      margin-bottom: 1.5rem;
-    }
-
-    .medication-card {
-      margin-bottom: 1.5rem;
-    }
-
-    .allergy-card:hover,
-    .medication-card:hover {
-      box-shadow: var(--shadow-md);
-      border-color: var(--primary-light);
-    }
-
-    .card:hover {
-      box-shadow: var(--shadow-md);
-      border-color: var(--primary-light);
+      transform: translateY(-1px);
     }
 
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--gap-sm);
+      padding-bottom: var(--gap-sm);
+      border-bottom: 1px solid var(--border-soft);
     }
 
     .card-title {
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text);
+      font-size: 0.875rem;
     }
 
     .card-subtitle {
-      font-size: 0.875rem;
+      font-size: 0.75rem;
       color: var(--muted);
     }
 
     /* Input */
     .input {
       width: 100%;
-      padding: 0.75rem 1rem;
-      border: 1px solid var(--border);
+      padding: var(--gap-sm);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius);
       font-size: 1rem;
       font-family: inherit;
@@ -226,17 +215,17 @@
     /* Select */
     .select {
       width: 100%;
-      padding: 0.75rem 1rem;
-      border: 1px solid var(--border);
+      padding: var(--gap-sm);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius);
       font-size: 1rem;
       font-family: inherit;
       background: var(--card);
       cursor: pointer;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 0.75rem center;
+      background-position: right calc(var(--gap-sm) * 0.6) center;
     }
 
     .select:focus {
@@ -252,8 +241,8 @@
 
     .home-description {
       color: var(--muted);
-      margin: 1.5rem 0;
-      line-height: 1.6;
+      margin: var(--gap-md) 0;
+      line-height: 1.5;
     }
 
     .home-features {
@@ -261,7 +250,7 @@
       padding: 0;
       margin: var(--gap-md) 0 0;
       text-align: left;
-      max-width: 400px;
+      max-width: 420px;
     }
 
     .home-features li {
@@ -279,7 +268,7 @@
     /* Patient identity section */
     .patient-identity {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: var(--gap-lg);
     }
 
     .patient-name {
@@ -300,7 +289,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.25rem;
+      gap: var(--gap-xs);
     }
 
     .patient-detail .value {
@@ -318,7 +307,7 @@
     .observations {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1rem;
+      gap: var(--gap-sm);
       width: 100%;
     }
 
@@ -339,7 +328,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1rem;
+      padding: var(--gap-md);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -353,53 +342,58 @@
     }
 
     .obs-icon {
-      width: 40px;
-      height: 40px;
-      margin-bottom: 0.75rem;
+      width: 36px;
+      height: 36px;
+      margin: var(--gap-sm) auto 0.5rem auto;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
     }
 
     .obs-value {
-      font-size: 1.25rem;
+      font-size: 1.125rem;
       font-weight: 500;
-      margin-bottom: 0.25rem;
+      margin-bottom: var(--gap-xs);
     }
 
     .obs-unit {
       color: var(--muted);
-      font-size: 0.875rem;
-      margin-bottom: 0.25rem;
+      font-size: 0.75rem;
+      margin-bottom: var(--gap-sm);
       display: block;
     }
 
     .obs-label {
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-top: 0.25rem;
+      margin-top: var(--gap-xs);
     }
 
     /* Empty state */
     .empty-state {
       text-align: center;
-      padding: 3rem 1rem;
+      padding: var(--gap-lg) 1rem;
       color: var(--muted);
     }
 
     /* Error state */
     .error-state {
-      background: #fef2f2;
+      background: #fee2e2;
       border: 1px solid var(--error);
       color: var(--error);
       border-radius: var(--radius);
-      padding: 1rem;
-      margin: 1rem 0;
+      padding: var(--gap-md);
+      margin: var(--gap-md) 0;
       text-align: center;
     }
 
     /* Sign out link */
     .signout {
-      margin-top: var(--gap-md);
+      margin-top: var(--gap-lg);
       text-align: center;
     }
 
@@ -413,6 +407,38 @@
 
     .signout a:hover {
       text-decoration: underline;
+    }
+
+    /* ===== Allergy Card ===== */
+    .allergy-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: var(--gap-md);
+      margin-bottom: var(--gap-md);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-fast);
+    }
+
+    .allergy-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+
+    /* ===== Medication Card ===== */
+    .medication-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: var(--gap-md);
+      margin-bottom: var(--gap-md);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-fast);
+    }
+
+    .medication-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
     }
   </style>
 </head>
@@ -471,7 +497,7 @@
             <span class="card-title">Allergies</span>
           </div>
           <div id="allergy-list" class="allergy-list">
-            <p class="muted" style="font-size:0.875rem; line-height:1.4;">Loading allergies...</p>
+            <p class="muted" style="font-size:0.8125rem; line-height:1.5;">Loading allergies...</p>
           </div>
         </div>
 
@@ -481,7 +507,7 @@
             <span class="card-title">Medications</span>
           </div>
           <div id="medication-list" class="medication-list">
-            <p class="muted" style="font-size:0.875rem; line-height:1.4;">Loading medications...</p>
+            <p class="muted" style="font-size:0.8125rem; line-height:1.5;">Loading medications...</p>
           </div>
         </div>
 
@@ -489,8 +515,8 @@
         <div class="observations" id="observations">
           <!-- Height Card -->
           <div class="obs-card" id="obs-height">
-            <div class="obs-icon" style="background: #e2e8f0; border-radius: 8px;">
-              <svg width="20" height="20" style="color: #64748b; margin: 0 auto; display: block;"
+            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
+              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M17 2h1a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-5.5m-.5 4h5a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-5.5m0-8h5a2 2 0 0 0 2-2V5.5M5 12.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2.052M15.5 2a1 1 0 0 1 .71-.319l1.64 2.5a1 1 0 0 1-.212.716l-1.5 4.25a1 1 0 0 1-1.013.283H6.95a1 1 0 0 1-.987-.717l-1.45-4.25a1 1 0 0 1-.212-.716l1.64-2.5a1 1 0 0 1 .71.319z"></path>
               </svg>
@@ -502,8 +528,8 @@
 
           <!-- Blood Pressure Card -->
           <div class="obs-card" id="obs-bp">
-            <div class="obs-icon" style="background: #e2e8f0; border-radius: 8px;">
-              <svg width="20" height="20" style="color: #64748b; margin: 0 auto; display: block;"
+            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
+              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="1" y="3" width="15" height="7" rx="2" ry="2"></rect>
                 <path d="M16 12l-4 4l-4-4"></path>
@@ -511,22 +537,22 @@
             </svg>
             <div class="obs-value" id="obs-bp-systolic">—</div>
             <div class="obs-unit" id="obs-bp-unit">mmHg</div>
-            <div class="obs-label" style="margin-bottom: 0.25rem;">Blood pressure</div>
-            <div class="row" style="display:flex; justify-content:space-between; width:100%; margin-top:0.25rem;">
+            <div class="obs-label" style="margin-bottom: var(--gap-xs);">Blood pressure</div>
+            <div class="row" style="display:flex; justify-content:space-between; width:100%; margin-top: var(--gap-sm);">
               <span><strong>Systolic</strong></span>
               <span><strong>Diastolic</strong></span>
             </div>
-            <div class="row" style="display:flex; justify-content:space-between; font-size:0.875rem; color:var(--muted);">
+            <div class="row" style="display:flex; justify-content:space-between; font-size:0.8125rem; color:var(--muted);">
               <span id="obs-bp-diastolic">—</span>
               <span>—</span>
             </div>
-            <div class="obs-label" style="margin-top:0.25rem; font-size:0.75rem;">Date: <span id="obs-bp-date">—</span></div>
+            <div class="obs-label" style="margin-top: var(--gap-xs); font-size:0.75rem;">Date: <span id="obs-bp-date">—</span></div>
           </div>
 
           <!-- HDL Card -->
           <div class="obs-card" id="obs-hdl">
-            <div class="obs-icon" style="background: #e2e8f0; border-radius: 8px;">
-              <svg width="20" height="20" style="color: #64748b; margin: 0 auto; display: block;"
+            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
+              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M16 12s-.5 1-1.3 1.2L6 20l-4-6-4 6L6 2"></path>
@@ -539,8 +565,8 @@
 
           <!-- LDL Card -->
           <div class="obs-card" id="obs-ldl">
-            <div class="obs-icon" style="background: #e2e8f0; border-radius: 8px;">
-              <svg width="20" height="20" style="color: #64748b; margin: 0 auto; display: block;"
+            <div class="obs-icon" style="background: var(--border-soft); border-radius: var(--radius-sm);">
+              <svg width="20" height="20" style="color: var(--muted); margin: 0 auto; display: block;"
                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a2 2 0 0 1-2 2H8l-4-8 4-8h13a2 2 0 0 1 2 2z"></path>
               </svg>
@@ -553,7 +579,7 @@
 
         <!-- Empty state -->
         <div class="empty-state" id="empty-state" hidden>
-          No observation data found for the requested codes (Height 8302-2, Blood pressure, HDL 2085-9, LDL 13457-7).
+          No observation data found for the requested codes.
         </div>
 
         <!-- Error state -->
