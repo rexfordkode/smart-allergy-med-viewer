@@ -334,7 +334,8 @@
 
         document.getElementById('patientName').textContent = name;
         navPatientEl.textContent = name;
-        document.getElementById('patientGender').textContent = patient.gender || "Not recorded";
+        const gender = patient.gender ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1) : "Not recorded";
+        document.getElementById('patientGender').textContent = gender;
         document.getElementById('patientDOB').textContent = patient.birthDate || "Not recorded";
 
         const ageEl = document.getElementById('patientAge');
