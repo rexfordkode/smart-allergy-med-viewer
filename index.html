@@ -796,7 +796,7 @@
 
       // Generic: show value + unit + date
       if (valueEl) valueEl.textContent = obs.valueQuantity
-        ? obs.valueQuantity.value + ' ' + obs.valueQuantity.unit
+        ? obs.valueQuantity.value
         : 'Not recorded';
 
       if (unitEl) unitEl.textContent = obs.valueQuantity ? obs.valueQuantity.unit : '';
@@ -850,11 +850,11 @@
 
         if (systolicComp && systolicComp.valueQuantity) {
           document.getElementById('obs-bp-systolic').textContent =
-            systolicComp.valueQuantity.value + ' ' + systolicComp.valueQuantity.unit;
+            systolicComp.valueQuantity.value;
         }
         if (diastolicComp && diastolicComp.valueQuantity) {
           document.getElementById('obs-bp-diastolic').textContent =
-            diastolicComp.valueQuantity.value + ' ' + diastolicComp.valueQuantity.unit;
+            diastolicComp.valueQuantity.value;
         }
         bpCard.style.display = 'block';
         return;
@@ -866,9 +866,9 @@
 
       if (systolicObs && diastolicObs) {
         document.getElementById('obs-bp-systolic').textContent =
-          systolicObs.valueQuantity.value + ' ' + systolicObs.valueQuantity.unit;
+          systolicObs.valueQuantity.value;
         document.getElementById('obs-bp-diastolic').textContent =
-          diastolicObs.valueQuantity.value + ' ' + diastolicObs.valueQuantity.unit;
+          diastolicObs.valueQuantity.value;
         bpCard.style.display = 'block';
       }
     }
