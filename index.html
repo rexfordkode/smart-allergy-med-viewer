@@ -308,12 +308,15 @@
     const navPatientEl = document.getElementById('nav-patient');
 
     // Show the signed-out home view and hide patient/nav.
-    function showSignedOut() {
+        function showSignedOut() {
       homeEl.hidden = false;
       homeEl.style.display = '';
       patientEl.hidden = true;
       patientEl.style.display = 'none';
       navEl.hidden = true;
+      // Confirm sign-in button text
+      const signoutBtn = document.getElementById('signout-btn');
+      if (signoutBtn) signoutBtn.textContent = 'Sign In';
     }
     // Show the signed-in patient view and top nav.
     function showSignedIn() {
@@ -322,6 +325,8 @@
       patientEl.hidden = false;
       patientEl.style.display = '';
       navEl.hidden = false;
+      const signoutBtn = document.getElementById('signout-btn');
+      if (signoutBtn) signoutBtn.textContent = 'Sign out';
     }
 
     let clientRef = null;
@@ -338,14 +343,20 @@
       window.location.reload();
     }
 
-    document.getElementById('signout-btn').addEventListener('click', signOut);
+    document.getElementById('signout-btn').addEventListener('click', function () {
+      if (document.getElementById('signout-btn').textContent.trim() === 'Sign out') {
+        signOut()
+      } else {
+        window.location.href = 'launch.html'
+      }
+    });
 
     FHIR.oauth2.ready().then(async (client) => {
       clientRef = client;
-      showSignedIn();
 
       try {
         const patient = await client.patient.read();
+        showSignedIn();
         const name = patient.name?.[0]
           ? `${patient.name[0].given?.join(" ") || ""} ${patient.name[0].family || ""}`.trim()
           : "Name unavailable";
