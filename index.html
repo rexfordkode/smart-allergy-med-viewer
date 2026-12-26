@@ -78,6 +78,11 @@
     .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: var(--gap-md); margin-bottom: var(--gap-md); box-shadow: var(--shadow-sm); transition: var(--transition-fast); }
     .card:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); transform: translateY(-1px); }
     .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--gap-sm); padding-bottom: var(--gap-sm); border-bottom: 1px solid var(--border-soft); }
+    .collapsible-header { cursor: pointer; user-select: none; }
+    .collapsible-header:hover { color: var(--primary); }
+    .chevron { display: inline-block; transition: transform var(--transition-fast); font-size: 0.875rem; color: var(--muted); }
+    .collapsible-header.collapsed .chevron { transform: rotate(-90deg); }
+    .collapsible-header.collapsed + .list { display: none; }
     .card-title { font-weight: 500; color: var(--text); font-size: 0.875rem; }
     .card-subtitle { font-size: 0.75rem; color: var(--muted); }
     .input { width: 100%; padding: var(--gap-sm); border: 1px solid var(--border-soft); border-radius: var(--radius); font-size: 1rem; font-family: inherit; background: var(--card); transition: var(--transition-fast); }
@@ -209,21 +214,21 @@
         </div>
 
         <div class="card allergy-card" id="allergy-card">
-          <div class="card-header">
+          <div class="card-header collapsible-header collapsed" data-target="allergy-list">
             <span class="card-title">Allergies</span>
-            <button class="toggle-btn" onclick="toggleExpand('allergy-list')"></button>
+            <span class="chevron">▾</span>
           </div>
-          <div id="allergy-list" class="list" style="display: block;">
+          <div id="allergy-list" class="list">
             <p class="muted">Loading allergies...</p>
           </div>
         </div>
 
         <div class="card medication-card" id="medication-card">
-          <div class="card-header">
+          <div class="card-header collapsible-header collapsed" data-target="medication-list">
             <span class="card-title">Medications</span>
-            <button class="toggle-btn" onclick="toggleExpand('medication-list')"></button>
+            <span class="chevron">▾</span>
           </div>
-          <div id="medication-list" class="list" style="display: block;">
+          <div id="medication-list" class="list">
             <p class="muted">Loading medications...</p>
           </div>
         </div>
@@ -351,6 +356,13 @@
       } else {
         window.location.href = 'launch.html'
       }
+    });
+
+    // Collapsible allergy/medication cards
+    document.querySelectorAll('.collapsible-header').forEach(function (header) {
+      header.addEventListener('click', function () {
+        header.classList.toggle('collapsed');
+      });
     });
 
     FHIR.oauth2.ready().then(async (client) => {
